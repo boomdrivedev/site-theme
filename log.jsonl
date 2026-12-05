@@ -1,0 +1,15 @@
+{"schema":"sluice/log@1","at":"2026-12-05T01:39:10Z","event":"took","by":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:42:42Z","event":"submitted","id":2,"head":"401cc8dbd7f5702406dfa1b9f456c6e60057069a"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:42:49Z","event":"opened","combination":"8b8ff723e400c31d891f7bcded6cc49b0a5017a4","run":0}
+{"schema":"sluice/log@1","at":"2026-12-05T01:42:49Z","event":"claimed","combination":"8b8ff723e400c31d891f7bcded6cc49b0a5017a4","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:42:49Z","event":"testing","combination":"8b8ff723e400c31d891f7bcded6cc49b0a5017a4","submissions":[2],"place":"sluice/try/main/1"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:42:55Z","event":"running","combination":"8b8ff723e400c31d891f7bcded6cc49b0a5017a4","run":0}
+{"schema":"sluice/log@1","at":"2026-12-05T01:43:03Z","event":"ran","combination":"8b8ff723e400c31d891f7bcded6cc49b0a5017a4","task":"bun run demo:build","hash":"8b8ff723e400c31d891f7bcded6cc49b0a5017a4","outcome":"pass","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:43:03Z","event":"ended","combination":"8b8ff723e400c31d891f7bcded6cc49b0a5017a4","run":0}
+{"schema":"sluice/log@1","at":"2026-12-05T01:43:03Z","event":"result","combination":"8b8ff723e400c31d891f7bcded6cc49b0a5017a4","result":"passed"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:43:03Z","event":"landing","ids":[2],"from":"8a433d3726afc00574d03d3b03fcada0add526d5","to":"adc35c18e71738b3e687054edfe6af562b928176"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:43:08Z","event":"released","place":"sluice/try/main/1"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:43:10Z","event":"closed","combination":"8b8ff723e400c31d891f7bcded6cc49b0a5017a4","run":0}
+{"schema":"sluice/log@1","at":"2026-12-05T01:43:13Z","event":"landed","ids":[2],"to":"adc35c18e71738b3e687054edfe6af562b928176"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:43:16Z","event":"handed","id":2,"key":"2:landed","by":"pull-request","to":"pull/3"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:43:16Z","event":"confirmed","id":2,"key":"2:landed","reader":"pull/3","by":"pull-request"}

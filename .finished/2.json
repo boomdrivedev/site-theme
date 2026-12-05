@@ -1,0 +1,27 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 2,
+  "branch": "main",
+  "head": "401cc8dbd7f5702406dfa1b9f456c6e60057069a",
+  "from": {
+    "agent": "bolt/the-family-list-marks-flume-and-timber-in-use",
+    "worktree": "pull/3",
+    "head": "bolt/the-family-list-marks-flume-and-timber-in-use"
+  },
+  "submitted": "2026-12-05T01:42:42Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "8b8ff723e400c31d891f7bcded6cc49b0a5017a4",
+    "on": "8a433d3726afc00574d03d3b03fcada0add526d5",
+    "submissions": [
+      2
+    ]
+  },
+  "result": "passed",
+  "landed_as": "adc35c18e71738b3e687054edfe6af562b928176",
+  "subject": "bolt/the-family-list-marks-flume-and-timber-in-use",
+  "under_test_ms": 15000
+}
