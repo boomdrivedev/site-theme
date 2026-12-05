@@ -11,10 +11,10 @@ Boomdrive its brass.
 | headwater | notice | designed, not built | `#a8442a` / `#ef8a6a` |
 | eddy | notice | designed, not built | `#6b4fd8` / `#a68cff` |
 | millpond | inbox | designed, not built | `#2160b0` / `#6ea8fe` |
-| flume | launch | designed, not built | `#2f6e7a` / `#7fb8c4` |
+| flume | launch | in use | `#2f6e7a` / `#7fb8c4` |
 | sounding | work | designed, not built | `#a3358f` / `#e486d2` |
 | sluice | land | in use | `#1f8a4c` / `#45c27a` |
-| timber | deliver | designed, not built | `#1d7368` / `#3cc4ad` |
+| timber | deliver | in use | `#1d7368` / `#3cc4ad` |
 
 Every accent meets 4.5:1 against its theme's page, except sluice's light
 green, which is sluice's own (4.05:1).
