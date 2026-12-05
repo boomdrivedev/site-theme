@@ -1,0 +1,16 @@
+{"schema":"sluice/log@1","at":"2026-12-05T01:41:03Z","event":"carried","to":"origin","numbers":{"1":1}}
+{"schema":"sluice/log@1","at":"2026-12-05T01:41:07Z","event":"took","by":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:41:10Z","event":"opened","combination":"795a250e649403d30ba2060b157d6cc54ed836d9","run":0}
+{"schema":"sluice/log@1","at":"2026-12-05T01:41:10Z","event":"claimed","combination":"795a250e649403d30ba2060b157d6cc54ed836d9","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:41:10Z","event":"testing","combination":"795a250e649403d30ba2060b157d6cc54ed836d9","submissions":[1],"place":"sluice/try/bolt/the-family-list-marks-flume-and-timber-in-use/1"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:41:23Z","event":"running","combination":"795a250e649403d30ba2060b157d6cc54ed836d9","run":0}
+{"schema":"sluice/log@1","at":"2026-12-05T01:41:28Z","event":"ran","combination":"795a250e649403d30ba2060b157d6cc54ed836d9","task":"bun run demo:build","hash":"795a250e649403d30ba2060b157d6cc54ed836d9","outcome":"pass","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:41:28Z","event":"ended","combination":"795a250e649403d30ba2060b157d6cc54ed836d9","run":0}
+{"schema":"sluice/log@1","at":"2026-12-05T01:41:28Z","event":"result","combination":"795a250e649403d30ba2060b157d6cc54ed836d9","result":"passed"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:41:28Z","event":"landing","ids":[1],"from":"8a433d3726afc00574d03d3b03fcada0add526d5","to":"401cc8dbd7f5702406dfa1b9f456c6e60057069a"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:41:33Z","event":"released","place":"sluice/try/bolt/the-family-list-marks-flume-and-timber-in-use/1"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:41:34Z","event":"closed","combination":"795a250e649403d30ba2060b157d6cc54ed836d9","run":0}
+{"schema":"sluice/log@1","at":"2026-12-05T01:41:37Z","event":"landed","ids":[1],"to":"401cc8dbd7f5702406dfa1b9f456c6e60057069a"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:41:38Z","event":"pending","id":1,"notification":"1:landed","why":"no session recorded"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:41:48Z","event":"handed","id":1,"key":"1:landed","by":"inbox","to":"/Users/chuck/.local/share/flume/places/9404f323f1a0/chore--flume-and-timber-are-marked-in-use"}
+{"schema":"sluice/log@1","at":"2026-12-05T01:41:51Z","event":"confirmed","id":1,"key":"1:landed","reader":"chore/flume-and-timber-are-marked-in-use","by":"confirm"}

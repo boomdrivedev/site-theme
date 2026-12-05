@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 1,
+  "branch": "bolt/the-family-list-marks-flume-and-timber-in-use",
+  "head": "76f6cedf18a6510bf3296a25f55a0b96b80828d3",
+  "from": {
+    "agent": "chore/flume-and-timber-are-marked-in-use",
+    "worktree": "chore/flume-and-timber-are-marked-in-use",
+    "path": "/Users/chuck/.local/share/flume/places/9404f323f1a0/chore--flume-and-timber-are-marked-in-use",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-05T01:41:00Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "795a250e649403d30ba2060b157d6cc54ed836d9",
+    "on": "8a433d3726afc00574d03d3b03fcada0add526d5",
+    "submissions": [
+      1
+    ]
+  },
+  "result": "passed",
+  "landed_as": "401cc8dbd7f5702406dfa1b9f456c6e60057069a",
+  "drive": "local",
+  "under_test_ms": 19000
+}

@@ -1,0 +1,23 @@
+{
+  "schema": "sluice/branch@1",
+  "branch": "bolt/the-family-list-marks-flume-and-timber-in-use",
+  "log": "sluice/log@1",
+  "base": "401cc8dbd7f5702406dfa1b9f456c6e60057069a",
+  "verified": true,
+  "covered_by": {
+    "at": "401cc8dbd7f5702406dfa1b9f456c6e60057069a",
+    "result": "passed",
+    "ran": 1,
+    "replayed": 0
+  },
+  "window": 4,
+  "next_place": 2,
+  "next_candidate": 2,
+  "candidates": [],
+  "landing": null,
+  "release": [],
+  "outbox": [],
+  "lead": "deneb",
+  "landed": "401cc8dbd7f5702406dfa1b9f456c6e60057069a",
+  "kept": "2026-12-05T01:41:52Z"
+}
