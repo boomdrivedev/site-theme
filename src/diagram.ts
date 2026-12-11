@@ -100,7 +100,7 @@ const heads = (at: Pt[]): Layout['heads'] => [
   { n: 1, label: 'NOTICE', at: at[0], of: ['headwater', 'eddy'] },
   { n: 2, label: 'INBOX', at: at[1], of: ['millpond'] },
   { n: 3, label: 'LAUNCH', at: at[2], of: ['millpond', 'flume'] },
-  { n: 4, label: 'WORK', at: at[3], of: ['sounding'] },
+  { n: 4, label: 'WORK', at: at[3], of: [] },
   { n: 5, label: 'LAND', at: at[4], of: ['sluice'] },
   { n: 6, label: 'DELIVER', at: at[5], of: ['timber'] },
   { n: 7, label: 'THE LOOP CLOSES', at: at[6], of: ['headwater'] },

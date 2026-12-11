@@ -1,12 +1,22 @@
 // The one list of the family: every site's bar, footer and diagram read it,
 // and nothing else names a member, a URL or an accent. Order is the loop's:
-// the umbrella first, then what notices, the inbox, what launches the work,
-// what works a question, what lands, and what delivers.
+// the umbrella first, then what notices, the inbox, what keeps the claims
+// you accept, what plans the work from them, what launches it, what lands,
+// and what delivers.
 
-export type MemberId = 'boomdrive' | 'headwater' | 'eddy' | 'millpond' | 'flume' | 'sounding' | 'sluice' | 'timber';
+export type MemberId =
+  | 'boomdrive'
+  | 'headwater'
+  | 'eddy'
+  | 'millpond'
+  | 'boom'
+  | 'rollway'
+  | 'flume'
+  | 'sluice'
+  | 'timber';
 
 /** Where a member sits in the loop. */
-export type Place = 'umbrella' | 'notice' | 'inbox' | 'launch' | 'work' | 'land' | 'deliver';
+export type Place = 'umbrella' | 'notice' | 'inbox' | 'claims' | 'plan' | 'launch' | 'land' | 'deliver';
 
 export type Status = 'in use' | 'designed, not built';
 
@@ -22,13 +32,14 @@ export interface Member {
   line: string;
   place: Place;
   status: Status;
+  /** Its site, or its repository while it has no site. */
   site: string;
-  /** Its public design book; Boomdrive's design is private, so it has none. */
+  /** Its public design book, where it has one. */
   book?: string;
   accent: Pair;
 }
 
-const pages = 'https://agentplot.github.io';
+const pages = 'https://boomdrivedev.github.io';
 
 export const family: readonly Member[] = [
   {
@@ -37,7 +48,7 @@ export const family: readonly Member[] = [
     line: 'The Method for running a fleet of coding agents, and the engine that runs it.',
     place: 'umbrella',
     status: 'in use',
-    site: `${pages}/boomdrive-web/`,
+    site: 'https://boomdrive.dev/',
     accent: { light: '#7d6110', dark: '#c9a227' },
   },
   {
@@ -45,7 +56,7 @@ export const family: readonly Member[] = [
     name: 'headwater',
     line: 'Reports releases and advisories for what a repository declares.',
     place: 'notice',
-    status: 'designed, not built',
+    status: 'in use',
     site: `${pages}/headwater/`,
     book: `${pages}/blueprints/headwater/`,
     accent: { light: '#a8442a', dark: '#ef8a6a' },
@@ -65,10 +76,28 @@ export const family: readonly Member[] = [
     name: 'millpond',
     line: 'The inbox: keeps captures and signals, and sends an item to a worktree.',
     place: 'inbox',
-    status: 'designed, not built',
+    status: 'in use',
     site: `${pages}/millpond/`,
     book: `${pages}/blueprints/millpond/`,
     accent: { light: '#2160b0', dark: '#6ea8fe' },
+  },
+  {
+    id: 'boom',
+    name: 'boom',
+    line: 'Keeps the claims you accept, and every view computed from them.',
+    place: 'claims',
+    status: 'in use',
+    site: `${pages}/boom/`,
+    accent: { light: '#7e3fb8', dark: '#c491ee' },
+  },
+  {
+    id: 'rollway',
+    name: 'Rollway',
+    line: 'Plans the work from the claims you accept, and holds each change for your yes.',
+    place: 'plan',
+    status: 'designed, not built',
+    site: 'https://github.com/boomdrivedev/rollway',
+    accent: { light: '#a3358f', dark: '#e486d2' },
   },
   {
     id: 'flume',
@@ -81,23 +110,12 @@ export const family: readonly Member[] = [
     accent: { light: '#2f6e7a', dark: '#7fb8c4' },
   },
   {
-    id: 'sounding',
-    name: 'sounding',
-    line: 'Works one question in one session and ends on a conclusion you accept.',
-    place: 'work',
-    status: 'designed, not built',
-    site: `${pages}/sounding/`,
-    book: `${pages}/blueprints/sounding/`,
-    accent: { light: '#a3358f', dark: '#e486d2' },
-  },
-  {
     id: 'sluice',
     name: 'sluice',
     line: 'Tests a change as merged and lands it.',
     place: 'land',
     status: 'in use',
     site: `${pages}/sluice/`,
-    book: `${pages}/blueprints/sluice/`,
     accent: { light: '#1f8a4c', dark: '#45c27a' },
   },
   {
@@ -106,14 +124,14 @@ export const family: readonly Member[] = [
     line: 'Build once, sign everything, promote with proof, in your own account.',
     place: 'deliver',
     status: 'in use',
-    site: `${pages}/timber/`,
+    site: 'https://timber.dev/',
     book: `${pages}/blueprints/timber/`,
     accent: { light: '#1d7368', dark: '#3cc4ad' },
   },
 ];
 
 /** The Boomdrive site's page of every tool. */
-export const hub = `${pages}/boomdrive-web/tools/`;
+export const hub = 'https://boomdrive.dev/tools/';
 
 export const member = (id: MemberId): Member => {
   const m = family.find((f) => f.id === id);
