@@ -5,6 +5,7 @@
 import { chromium, type Page } from 'playwright';
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { family } from '../../src/family';
 
 const out = resolve(process.argv[2] ?? 'demo/shots');
 const dist = resolve(import.meta.dir, '../dist');
@@ -106,7 +107,7 @@ for (const width of [1280, 390]) {
 }
 
 // The diagram highlighted for each member, wide and tall.
-for (const id of ['boomdrive', 'headwater', 'eddy', 'millpond', 'flume', 'sounding', 'sluice', 'timber']) {
+for (const { id } of family) {
   for (const [width, scheme] of [
     [1280, 'dark'],
     [1280, 'light'],

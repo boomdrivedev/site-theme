@@ -1,9 +1,9 @@
 ---
 // Starlight's banner, a site's `components.Banner`: while the site's tool is
-// designed and not built (family.ts), every page opens with the same line
-// and one link to the tool's design book, and a page's own `banner` is not
-// shown. Once the tool is in use, a page's own banner shows as Starlight
-// draws it.
+// designed and not built (family.ts), every page opens with the same line,
+// with one link to the tool's design book where it has one, and a page's
+// own `banner` is not shown. Once the tool is in use, a page's own banner
+// shows as Starlight draws it.
 import Default from '@astrojs/starlight/components/Banner.astro';
 import { find, starlightTitle } from '../family';
 
@@ -15,7 +15,12 @@ const designed = here?.status === 'designed, not built';
   designed ? (
     <div class="ap-status" data-pagefind-ignore>
       <p>
-        {here.name} is designed, not built. Its <a href={here.book}>design book</a> holds the design whole.
+        {here.name} is designed, not built.
+        {here.book && (
+          <>
+            {' '}Its <a href={here.book}>design book</a> holds the design whole.
+          </>
+        )}
       </p>
     </div>
   ) : (

@@ -8,16 +8,22 @@ Boomdrive its brass.
 | Member | Place | Status | Accent, light / dark |
 |---|---|---|---|
 | Boomdrive | umbrella | in use | `#7d6110` / `#c9a227` |
-| headwater | notice | designed, not built | `#a8442a` / `#ef8a6a` |
+| headwater | notice | in use | `#a8442a` / `#ef8a6a` |
 | eddy | notice | designed, not built | `#6b4fd8` / `#a68cff` |
-| millpond | inbox | designed, not built | `#2160b0` / `#6ea8fe` |
+| millpond | inbox | in use | `#2160b0` / `#6ea8fe` |
+| boom | claims | in use | `#7e3fb8` / `#c491ee` |
+| Rollway | plan | designed, not built | `#a3358f` / `#e486d2` |
 | flume | launch | in use | `#2f6e7a` / `#7fb8c4` |
-| sounding | work | designed, not built | `#a3358f` / `#e486d2` |
 | sluice | land | in use | `#1f8a4c` / `#45c27a` |
 | timber | deliver | in use | `#1d7368` / `#3cc4ad` |
 
 Every accent meets 4.5:1 against its theme's page, except sluice's light
 green, which is sluice's own (4.05:1).
+
+Each member links its own site: Boomdrive's at `boomdrive.dev`, timber's
+at `timber.dev`, the others' on `boomdrivedev.github.io`. Rollway has no
+site yet, so it links its repository. A design book is linked where the
+member has a public one in blueprints; boom, Rollway and sluice have none.
 
 Beside the accent, three tokens show a state, the same on every site:
 
@@ -70,7 +76,8 @@ title, so they take no props here.
 - **The status banner.** While the tool's status in `family.ts` is
   "designed, not built", every page, splash or not, opens with "<tool> is
   designed, not built. Its design book holds the design whole.", linked to
-  the tool's book, in line with the page's text; a page's own `banner` is
+  the tool's book, in line with the page's text, or the first sentence
+  alone for a tool with no book; a page's own `banner` is
   not shown. Once the tool is in use the banner is gone, and a page's own
   `banner` shows as Starlight draws it. The accent comes from the list; a site that wants
 Starlight's exact accent shades sets `--sl-color-accent-low`,
