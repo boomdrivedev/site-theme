@@ -1,0 +1,23 @@
+{
+  "schema": "sluice/branch@1",
+  "branch": "bolt/the-family-list-names-rollway-and-boom",
+  "log": "sluice/log@1",
+  "base": "66a1fcabcde0441260c324775919aeb740dcdd97",
+  "verified": true,
+  "covered_by": {
+    "at": "66a1fcabcde0441260c324775919aeb740dcdd97",
+    "result": "passed",
+    "ran": 1,
+    "replayed": 0
+  },
+  "window": 4,
+  "next_place": 2,
+  "next_candidate": 2,
+  "candidates": [],
+  "landing": null,
+  "release": [],
+  "outbox": [],
+  "lead": "deneb",
+  "landed": "66a1fcabcde0441260c324775919aeb740dcdd97",
+  "kept": "2026-12-11T12:22:47Z"
+}
