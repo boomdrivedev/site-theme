@@ -1,0 +1,27 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 3,
+  "branch": "main",
+  "head": "66a1fcabcde0441260c324775919aeb740dcdd97",
+  "from": {
+    "agent": "bolt/the-family-list-names-rollway-and-boom",
+    "worktree": "pull/4",
+    "head": "bolt/the-family-list-names-rollway-and-boom"
+  },
+  "submitted": "2026-12-11T12:24:27Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "d4240595447f84ae539bb90ac5c990b6c2ad88b3",
+    "on": "adc35c18e71738b3e687054edfe6af562b928176",
+    "submissions": [
+      3
+    ]
+  },
+  "result": "passed",
+  "landed_as": "90c7e1673a717417422e8a825f3a18b10fa0dc10",
+  "subject": "bolt/the-family-list-names-rollway-and-boom",
+  "under_test_ms": 19000
+}
