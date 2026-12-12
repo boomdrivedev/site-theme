@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 3,
+  "branch": "bolt/site-theme-is-licensed",
+  "head": "3b7d9f8c745a7abd1b5a56a80165be2e44fb2606",
+  "from": {
+    "agent": "chore/site-theme-is-licensed-mit-or-apache-2-0",
+    "worktree": "chore/site-theme-is-licensed-mit-or-apache-2-0",
+    "path": "/Users/chuck/.local/share/flume/places/9404f323f1a0/chore--site-theme-is-licensed-mit-or-apache-2-0",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-12T19:21:58Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "b03055d83b88782a8f3e8d5e61b6c3fe294493ea",
+    "on": "90c7e1673a717417422e8a825f3a18b10fa0dc10",
+    "submissions": [
+      3
+    ]
+  },
+  "result": "passed",
+  "landed_as": "d207bee6fabd50d69da0b83a373758b9a1f805b9",
+  "drive": "32eaa027-ca86-8bc8-aaa8-f77481c0a7c1",
+  "under_test_ms": 81000,
+  "span": "00-74217025dace80bd995da5dd927a583f-de12ef8b50c53527-01"
+}
