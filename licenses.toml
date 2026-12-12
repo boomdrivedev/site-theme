@@ -1,0 +1,71 @@
+# The licences that leave the theme free to be MIT OR Apache-2.0
+# (a-tools-dependencies-leave-its-license-free). scripts/licenses.ts
+# (`bun run licenses`) reads the licence of each package that bun has
+# installed from bun.lock, the theme's own dependencies, the demo's and
+# theirs alike, and fails a package with no licence, or with only
+# licences that this file does not allow it.
+
+# The family's list, as boom's deny.toml holds it, then the permissive
+# licences that the theme's tree holds beside it.
+allow = [
+  "Apache-2.0",
+  "BSD-3-Clause",
+  "CDLA-Permissive-2.0",
+  "ISC",
+  "MIT",
+  "MIT-0",
+  "Unicode-3.0",
+  "Zlib",
+  # lru-cache, sax and common-ancestor-path: the Blue Oak Model License,
+  # permissive.
+  "BlueOak-1.0.0",
+  # The two-clause BSD licence, permissive.
+  "BSD-2-Clause",
+  # mdn-data: a dedication to the public domain.
+  "CC0-1.0",
+  # argparse, a port of Python's, which js-yaml takes: the Python
+  # licence, permissive.
+  "Python-2.0",
+]
+
+# Each exception allows its licences to the packages it names alone, so a
+# second package under one of them fails until a change names it here. A
+# name ending in `*` names each package whose name begins with the rest,
+# for a package built once for each host. docs/adr/0001 holds why each
+# leaves the theme free.
+
+# The three fonts that the theme takes as its dependencies and each site
+# gets with it: the SIL Open Font License 1.1, whose copyleft holds the
+# font alone. It lets the font be bundled with any software, and keeps no
+# document or program that uses the font from carrying its own licence.
+[[exceptions]]
+package = "@fontsource/ibm-plex-mono"
+allow = ["OFL-1.1"]
+
+[[exceptions]]
+package = "@fontsource/ibm-plex-sans"
+allow = ["OFL-1.1"]
+
+[[exceptions]]
+package = "@fontsource/space-grotesk"
+allow = ["OFL-1.1"]
+
+# lightningcss, the CSS parser that Vite takes for the demo's build, and
+# its build for each host: MPL-2.0, a copyleft on each of its own files
+# that lets a larger work carry its own licence (its section 3.3). The
+# theme ships none of it.
+[[exceptions]]
+package = "lightningcss"
+allow = ["MPL-2.0"]
+
+[[exceptions]]
+package = "lightningcss-*"
+allow = ["MPL-2.0"]
+
+# libvips, built for each host, which sharp loads as a shared library for
+# Astro's images: LGPL-3.0-or-later, whose copyleft holds the library and
+# lets a program that links it carry its own licence (its section 4). The
+# theme ships none of it.
+[[exceptions]]
+package = "@img/sharp-libvips-*"
+allow = ["LGPL-3.0-or-later"]

@@ -2,12 +2,15 @@
   "name": "@agentplot/site-theme",
   "version": "0.1.0",
   "description": "The Boomdrive family's site theme: type and layout, the family bar and footer, the family list and the family diagram, for Starlight and plain Astro sites.",
-  "license": "MIT",
+  "license": "MIT OR Apache-2.0",
   "type": "module",
   "scripts": {
     "demo": "astro dev --root demo",
     "demo:build": "astro build --root demo",
-    "shots": "bun run demo/scripts/shots.ts"
+    "shots": "bun run demo/scripts/shots.ts",
+    "licenses": "bun run scripts/licenses.ts",
+    "test": "bun test ./scripts",
+    "check": "bun run licenses && bun run test && bun run demo:build"
   },
   "repository": {
     "type": "git",
@@ -20,7 +23,8 @@
   ],
   "files": [
     "src",
-    "LICENSE",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
     "README.md"
   ],
   "exports": {

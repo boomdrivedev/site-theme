@@ -176,6 +176,7 @@ or later for the Starlight parts.
 devenv shell             # bun and Playwright's Chromium, from devenv.nix
 bun run demo             # http://localhost:4321/site-theme/
 shots [dir]              # build the demo and screenshot it into dir
+bun run check            # the gate: each dependency's licence, the check's cases, the demo's build
 ```
 
 The demo in `demo/` takes the theme both ways: a Starlight site standing in
@@ -190,4 +191,28 @@ of the loop and the reduced-motion still.
 
 ## Licence
 
-MIT, in `LICENSE`.
+The theme is licensed under either of
+
+- the Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE)), or
+- the MIT licence ([LICENSE-MIT](LICENSE-MIT)),
+
+at your option. Copyright (c) 2026 MadSwan LLC.
+
+A contribution comes in under the same two licences, with a Developer
+Certificate of Origin sign-off on each of its commits
+([CONTRIBUTING.md](CONTRIBUTING.md)).
+
+No dependency may bind the theme's licence
+(`a-tools-dependencies-leave-its-license-free`). `bun run licenses`, in
+sluice's gate on every merge, reads the licence of each package that bun
+has installed, the fonts the theme ships and the demo's Astro alike,
+against `licenses.toml`, and fails a package with no licence or with
+only licences off its list. The list is the family's, with the
+permissive licences the tree holds beside it; three packages are let
+through by name, the fonts under the SIL Open Font License, lightningcss
+under MPL-2.0 and sharp's libvips under LGPL-3.0, and
+[docs/adr/0001](docs/adr/0001-the-fonts-lightningcss-and-libvips-leave-the-theme-free.md)
+holds why each leaves the theme free, and
+[docs/adr/0002](docs/adr/0002-the-licence-check-reads-each-installed-package-json-with-a-script-of-the-themes-own.md)
+how the check reads. It reads the tree installed on the host it runs on,
+so a package bun installs only on another host is read there.
