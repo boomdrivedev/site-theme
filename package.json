@@ -7,7 +7,10 @@
   "scripts": {
     "demo": "astro dev --root demo",
     "demo:build": "astro build --root demo",
-    "shots": "bun run demo/scripts/shots.ts"
+    "shots": "bun run demo/scripts/shots.ts",
+    "licenses": "bun run scripts/licenses.ts",
+    "test": "bun test ./scripts",
+    "check": "bun run licenses && bun run test && bun run demo:build"
   },
   "repository": {
     "type": "git",
