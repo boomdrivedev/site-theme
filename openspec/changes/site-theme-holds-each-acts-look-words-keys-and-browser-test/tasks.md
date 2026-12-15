@@ -2,7 +2,7 @@
 
 ## 1. The tokens and the fonts
 
-- [ ] 1.1 `src/fonts.css` holds the seven `@fontsource` imports, and `src/tokens.css` holds no import and gains `--ap-space-1` to `--ap-space-6`, `--ap-text-xs`, `--ap-text-sm` and `--ap-hairline` (design, decision 3); `base.css`, `starlight.css`, `FamilyBar.astro` and `Family.astro` import `./fonts.css` beside `./tokens.css`; `package.json` exports `./fonts.css`; the README's export table and its plain-site example name `fonts.css`. Check: `devenv shell -- bun run demo:build` builds the demo.
+- [x] 1.1 `src/fonts.css` holds the seven `@fontsource` imports, and `src/tokens.css` holds no import and gains `--ap-space-1` to `--ap-space-6`, `--ap-text-xs`, `--ap-text-sm` and `--ap-hairline` (design, decision 3); `base.css`, `starlight.css`, `FamilyBar.astro` and `Family.astro` import `./fonts.css` beside `./tokens.css`; `package.json` exports `./fonts.css`; the README's export table and its plain-site example name `fonts.css`. Check: `devenv shell -- bun run demo:build` builds the demo.
 - [ ] 1.2 `scripts/packages.test.ts`, under `describe("packages")`, resolves each export of `package.json` by the package's name, `@agentplot/site-theme/fonts.css` among them, and finds each one's file under `src/` (specs/theme-packages, "Each export resolves by the package's name"). Check: `devenv shell -- bun run test -t "packages"`.
 
 ## 2. The words and keys

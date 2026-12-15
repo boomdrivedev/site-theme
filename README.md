@@ -38,9 +38,10 @@ Beside the accent, three tokens show a state, the same on every site:
 | Export | What |
 |---|---|
 | `@agentplot/site-theme` | `family`, `member(id)`, `find(name)`, `hub`, `pairCss()`, and the `Member` types |
-| `@agentplot/site-theme/tokens.css` | the fonts and the `--ap-*` tokens: type, layout, ink and paper in both themes, `--ap-ok`, `--ap-warn` and `--ap-bad`, `--ap-accent`; styles no element |
-| `@agentplot/site-theme/base.css` | the tokens plus a page, headings and a column (`.ap-column`, `.ap-wide`), for a plain site with no stylesheet of its own |
-| `@agentplot/site-theme/starlight.css` | the tokens mapped onto Starlight's colours and type (its caution is `--ap-warn`), room for the bar in its header, and the mark's size |
+| `@agentplot/site-theme/tokens.css` | the `--ap-*` tokens: type, layout, ink and paper in both themes, `--ap-ok`, `--ap-warn` and `--ap-bad`, `--ap-accent`, and the scale of space and text that the acts read; imports nothing and styles no element |
+| `@agentplot/site-theme/fonts.css` | the family's faces, Space Grotesk, IBM Plex Sans and IBM Plex Mono, from `@fontsource`; a site that imports `tokens.css` alone imports this beside it |
+| `@agentplot/site-theme/base.css` | the tokens and the faces plus a page, headings and a column (`.ap-column`, `.ap-wide`), for a plain site with no stylesheet of its own |
+| `@agentplot/site-theme/starlight.css` | the faces, and the tokens mapped onto Starlight's colours and type (its caution is `--ap-warn`), room for the bar in its header, and the mark's size |
 | `@agentplot/site-theme/FamilyBar.astro` | the strip naming the family, the current member marked; it also sets `--ap-accent` from the list |
 | `@agentplot/site-theme/FamilyFooter.astro` | each member with its line, status, site, and its design book where it has one |
 | `@agentplot/site-theme/Family.astro` | the animated diagram; `highlight` names the member drawn in its accent |
@@ -96,7 +97,8 @@ import Family from '@agentplot/site-theme/Family.astro';
 
 ```astro
 ---
-import '@agentplot/site-theme/tokens.css'; // or base.css, with no stylesheet of your own
+import '@agentplot/site-theme/tokens.css'; // or base.css alone, with no stylesheet of your own
+import '@agentplot/site-theme/fonts.css';
 import FamilyBar from '@agentplot/site-theme/FamilyBar.astro';
 import FamilyFooter from '@agentplot/site-theme/FamilyFooter.astro';
 import Family from '@agentplot/site-theme/Family.astro';

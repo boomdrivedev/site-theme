@@ -33,6 +33,7 @@
     ".": "./src/index.ts",
     "./family": "./src/family.ts",
     "./tokens.css": "./src/tokens.css",
+    "./fonts.css": "./src/fonts.css",
     "./base.css": "./src/base.css",
     "./starlight.css": "./src/starlight.css",
     "./FamilyBar.astro": "./src/FamilyBar.astro",

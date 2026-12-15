@@ -7,14 +7,10 @@
    reader's setting; a page with one theme only sets data-theme on <html>.
 
    The accent is each site's: --ap-accent, set from family.ts by <FamilyBar>,
-   or by the site's own :root rule, which wins. */
-@import '@fontsource/space-grotesk/500.css';
-@import '@fontsource/space-grotesk/700.css';
-@import '@fontsource/ibm-plex-sans/400.css';
-@import '@fontsource/ibm-plex-sans/400-italic.css';
-@import '@fontsource/ibm-plex-sans/600.css';
-@import '@fontsource/ibm-plex-mono/400.css';
-@import '@fontsource/ibm-plex-mono/500.css';
+   or by the site's own :root rule, which wins.
+
+   It imports nothing, so a page served from the crate, which has no
+   bundler, reads it as it is: the faces are fonts.css's. */
 
 :root {
   --ap-font-display: 'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
@@ -32,6 +28,19 @@
      112 by 88 view box, at this height, and this far from the name. */
   --ap-mark-height: 1.5rem;
   --ap-mark-gap: 0.75rem;
+
+  /* The acts' scale (acts.css), which writes no length of its own: space
+     from the tightest gap to the room around a part, two sizes of text
+     below the page's, and the width of a rule. */
+  --ap-space-1: 0.25rem;
+  --ap-space-2: 0.5rem;
+  --ap-space-3: 0.75rem;
+  --ap-space-4: 1rem;
+  --ap-space-5: 1.5rem;
+  --ap-space-6: 2rem;
+  --ap-text-xs: 0.75rem;
+  --ap-text-sm: 0.875rem;
+  --ap-hairline: 1px;
 }
 @media (min-width: 50rem) {
   :root {
