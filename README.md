@@ -222,7 +222,10 @@ change to the script. It takes a key only while the focus is outside a
 text field, and none held with Alt, or with Command or Control but
 `Mod+Enter`. The cursor starts on the review's first paragraph; down or
 `j` and up or `k` walk the paragraphs, staying at either end, and the
-marked one carries `aria-current="true"` and is scrolled into view.
+marked one carries `aria-current="true"` and is scrolled into view. On a
+page with a list of items, the cursor starts on the first item, where up
+and down walk the items; right or `l` steps into the marked item, onto
+its first paragraph, and left or `h` back out to it.
 
 ## Installing
 

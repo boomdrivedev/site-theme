@@ -49,3 +49,27 @@ describe('review keys: paragraphs', () => {
     expect(await marked(page)).toEqual(['¶1']);
   });
 });
+
+describe('review keys: items', () => {
+  test('into an item and out', async () => {
+    const page = await browser.open('/review.html?list');
+    expect(await marked(page)).toEqual(['tokens']);
+    const seen = [];
+    for (const key of ['ArrowDown', 'l', 'j', 'h']) {
+      await page.keyboard.press(key);
+      seen.push(await marked(page));
+    }
+    expect(seen).toEqual([['keys'], ['¶1'], ['¶2'], ['keys']]);
+    const inside = await page.$eval('[aria-current="true"]', (e) => e.closest('[data-ap-item]')?.getAttribute('data-ap-item'));
+    expect(inside).toBe('keys');
+  });
+
+  test('right and left do nothing on a review with no list', async () => {
+    const page = await browser.open('/review.html');
+    await page.keyboard.press('ArrowDown');
+    for (const key of ['ArrowRight', 'l', 'ArrowLeft', 'h']) {
+      await page.keyboard.press(key);
+      expect(await marked(page)).toEqual(['¶2']);
+    }
+  });
+});

@@ -1,5 +1,6 @@
 // The keys of a review on a page that a tool draws in HTML: one cursor
-// walks the review's paragraphs, and its items where it has a list
+// walks the review's paragraphs, and its items where it has a list,
+// stepping into an item and back out to the list
 // (one-cursor-walks-a-review-by-keys-on-every-page).
 //
 // A page loads it as it is, with no build step, served beside acts.json:
@@ -33,12 +34,18 @@ let review;
 let marked;
 
 const paragraphs = (scope) => [...scope.querySelectorAll('[data-ap-paragraph]')];
+const list = () => review.querySelector('[data-ap-list]');
+const items = () => [...(list()?.querySelectorAll('[data-ap-item]') ?? [])];
+const isItem = (element) => element.matches('[data-ap-item]');
 
-// What the cursor starts on: the review's first paragraph.
-const first = () => paragraphs(review)[0];
+// What the cursor starts on: the first item where the review has a list,
+// its first paragraph where it has none.
+const first = () => (list() ? items()[0] : paragraphs(review)[0]);
 
-// The paragraphs the marked one walks among.
-const siblings = () => paragraphs(review);
+// The items or paragraphs the marked one walks among: the list's items,
+// the paragraphs of one item, or the review's paragraphs.
+const siblings = (element) =>
+  isItem(element) ? items() : paragraphs((list() && element.closest('[data-ap-item]')) || review);
 
 // Marks one paragraph or item, and moves the focus and the view to it.
 function mark(element, { focus = true } = {}) {
@@ -57,11 +64,25 @@ function step(by) {
   const all = siblings(marked);
   const at = all.indexOf(marked);
   mark(all[Math.min(Math.max(at + by, 0), all.length - 1)]);
+  return true;
 }
 
+// Each move of the cursor, answering whether it took the key: into and
+// out take none on a review with no list.
 const moves = {
   previous: () => step(-1),
   next: () => step(1),
+  into() {
+    if (!isItem(marked)) return false;
+    mark(paragraphs(marked)[0]);
+    return true;
+  },
+  out() {
+    const item = !isItem(marked) && list() && marked.closest('[data-ap-item]');
+    if (!item) return false;
+    mark(item);
+    return true;
+  },
 };
 
 function onKey(event) {
@@ -73,9 +94,7 @@ function onKey(event) {
   // Enter and Space on a control are the control's own.
   if ((event.key === 'Enter' || event.key === ' ') && event.target.closest?.('button, a[href], summary')) return;
   const move = moves[taken.move];
-  if (!move) return;
-  event.preventDefault();
-  move();
+  if (move?.()) event.preventDefault();
 }
 
 function start() {
