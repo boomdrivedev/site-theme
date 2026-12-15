@@ -29,6 +29,7 @@ const exports: Record<string, string> = {
   './fonts.css': 'src/fonts.css',
   './acts.json': 'src/acts.json',
   './review.js': 'src/review.js',
+  './acts.css': 'src/acts.css',
 };
 
 // The specifier a site writes for an export, such as

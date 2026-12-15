@@ -1,0 +1,255 @@
+/* The look of each act that a review offers, the same on every page of the
+   family: the walked paragraph, the note and its draft, the round's
+   answers and their keys, the wait for a key, a refusal and the key sheet
+   (each-act-has-one-design-on-every-page).
+
+   It draws each part from the attributes a page writes, as the README's
+   table gives them, so a page needs no class and no style of its own. It
+   writes no colour, length or face: each is a --ap- token
+   (style-comes-from-one-set-of-tokens), and it imports the tokens itself,
+   so one link to it draws the acts on a site that builds the package and
+   on a tool's page that serves the files side by side. Both themes come
+   from the tokens. */
+@import './tokens.css';
+
+/* The review's paper and ink, where the page sets none of its own. */
+:where(:root:has([data-ap-review])) {
+  background: var(--ap-bg);
+}
+:where([data-ap-review]) {
+  color: var(--ap-fg-2);
+  font-family: var(--ap-font-sans);
+  line-height: 1.6;
+}
+
+/* The walked paragraph or item: a rule at its start, in the page's accent
+   where the cursor marks it, dashed where its note holds a draft. */
+[data-ap-list] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-ap-paragraph],
+[data-ap-item] {
+  margin-block: 0 var(--ap-space-3);
+  padding-inline-start: var(--ap-space-3);
+  border-inline-start: calc(3 * var(--ap-hairline)) solid transparent;
+  scroll-margin-block: var(--ap-space-6);
+}
+[data-ap-item] {
+  padding-block: var(--ap-space-1);
+}
+[data-ap-paragraph]:focus,
+[data-ap-item]:focus {
+  outline: none;
+}
+[data-ap-paragraph][data-ap-draft] {
+  border-inline-start-style: dashed;
+  border-inline-start-color: var(--ap-fg-4);
+}
+[data-ap-paragraph][aria-current='true'],
+[data-ap-item][aria-current='true'] {
+  border-inline-start-color: var(--ap-accent);
+}
+
+/* The note under its paragraph: its label, its box and its save. */
+[data-ap-note]:not([hidden]) {
+  display: grid;
+  gap: var(--ap-space-2);
+  margin-block: 0 var(--ap-space-4);
+  margin-inline-start: var(--ap-space-3);
+  padding: var(--ap-space-3);
+  background: var(--ap-bg-2);
+  border: var(--ap-hairline) solid var(--ap-line);
+  border-radius: var(--ap-radius-sm);
+}
+[data-ap-note][data-ap-state='failed'] {
+  border-color: var(--ap-bad);
+}
+[data-ap-note] label {
+  font-size: var(--ap-text-sm);
+  color: var(--ap-fg-3);
+}
+[data-ap-note] textarea {
+  min-block-size: calc(4 * var(--ap-space-5));
+  padding: var(--ap-space-2);
+  font: inherit;
+  color: var(--ap-fg);
+  background: var(--ap-bg);
+  border: var(--ap-hairline) solid var(--ap-line);
+  border-radius: var(--ap-radius-sm);
+  resize: vertical;
+}
+[data-ap-note] textarea:focus {
+  outline: calc(2 * var(--ap-hairline)) solid var(--ap-accent);
+  outline-offset: 0;
+}
+[data-ap-note] button:not([hidden]) {
+  justify-self: start;
+}
+
+/* The controls of the acts: each answer, the send, a note's save and a
+   wait's Cancel, each with its key in a <kbd>. */
+[data-ap-act]:not([hidden]),
+[data-ap-cancel]:not([hidden]),
+[data-ap-note] button:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ap-space-2);
+  padding: var(--ap-space-1) var(--ap-space-3);
+  font: inherit;
+  font-size: var(--ap-text-sm);
+  color: var(--ap-fg);
+  background: var(--ap-bg-2);
+  border: var(--ap-hairline) solid var(--ap-line);
+  border-radius: var(--ap-radius-sm);
+  cursor: pointer;
+}
+:is([data-ap-act], [data-ap-cancel], [data-ap-note] button):hover {
+  border-color: var(--ap-fg-4);
+}
+:is([data-ap-act], [data-ap-cancel], [data-ap-note] button):focus-visible {
+  outline: calc(2 * var(--ap-hairline)) solid var(--ap-accent);
+  outline-offset: calc(2 * var(--ap-hairline));
+}
+[data-ap-act='accept'] {
+  color: var(--ap-bg);
+  background: var(--ap-accent);
+  border-color: var(--ap-accent);
+}
+[data-ap-act='accept']:hover {
+  border-color: var(--ap-fg);
+}
+:is([data-ap-review], [data-ap-keys]) kbd {
+  padding-inline: var(--ap-space-1);
+  font-family: var(--ap-font-mono);
+  font-size: var(--ap-text-xs);
+  color: var(--ap-fg-3);
+  background: var(--ap-bg-3);
+  border: var(--ap-hairline) solid var(--ap-line);
+  border-radius: var(--ap-radius-sm);
+}
+[data-ap-act='accept'] kbd {
+  color: inherit;
+  background: transparent;
+  border-color: currentColor;
+}
+
+/* The round's answers, below the review. */
+[data-ap-answers] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ap-space-2);
+  margin-block-start: var(--ap-space-5);
+  padding-block-start: var(--ap-space-4);
+  border-block-start: var(--ap-hairline) solid var(--ap-line);
+}
+
+/* The wait for a key, at the act: what to do, the key's name, then the
+   time left beside Cancel. Once it fails: why, what to do next, then the
+   program's own words, in the monospace face and smaller than the
+   person's. A refusal reads as a failure does. */
+[data-ap-wait]:not([hidden]) {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--ap-space-1) var(--ap-space-3);
+  padding: var(--ap-space-3) var(--ap-space-4);
+  background: var(--ap-bg-2);
+  border: var(--ap-hairline) solid var(--ap-line);
+  border-inline-start: calc(3 * var(--ap-hairline)) solid var(--ap-accent);
+  border-radius: var(--ap-radius-sm);
+}
+[data-ap-wait][data-ap-state='failed'] {
+  border-inline-start-color: var(--ap-bad);
+}
+[data-ap-refusal]:not([hidden]) {
+  flex: 1 1 100%;
+  display: grid;
+  gap: var(--ap-space-1);
+  margin-block: var(--ap-space-2);
+  padding: var(--ap-space-2) var(--ap-space-3);
+  border-inline-start: calc(3 * var(--ap-hairline)) solid var(--ap-bad);
+}
+:is([data-ap-wait], [data-ap-refusal]) [data-ap-line] {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+[data-ap-wait] [data-ap-line='do'] {
+  font-weight: 600;
+  color: var(--ap-fg);
+}
+[data-ap-wait] [data-ap-line='key'] {
+  color: var(--ap-fg-2);
+}
+[data-ap-wait] [data-ap-line='untouched'] {
+  font-size: var(--ap-text-sm);
+  color: var(--ap-fg-3);
+}
+[data-ap-wait] [data-ap-line='left'] {
+  grid-column: 1;
+  font-size: var(--ap-text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--ap-fg-3);
+}
+[data-ap-wait] [data-ap-cancel] {
+  grid-column: 2;
+  justify-self: end;
+}
+:is([data-ap-wait], [data-ap-refusal]) [data-ap-line='why'] {
+  font-weight: 600;
+  color: var(--ap-bad);
+}
+:is([data-ap-wait], [data-ap-refusal]) [data-ap-line='next'] {
+  color: var(--ap-fg-2);
+}
+[data-ap-wait] [data-ap-line='program'] {
+  font-family: var(--ap-font-mono);
+  font-size: var(--ap-text-sm);
+  color: var(--ap-fg-3);
+}
+
+/* The sheet of every key, each row its keys and its label. */
+dialog[data-ap-keys] {
+  max-inline-size: var(--ap-measure);
+  padding: var(--ap-space-5);
+  font-family: var(--ap-font-sans);
+  line-height: 1.6;
+  color: var(--ap-fg-2);
+  background: var(--ap-bg-2);
+  border: var(--ap-hairline) solid var(--ap-line);
+  border-radius: var(--ap-radius);
+}
+dialog[data-ap-keys]::backdrop {
+  background: color-mix(in oklab, var(--ap-bg) 70%, transparent);
+}
+[data-ap-keys] :is(h2, h3) {
+  margin: 0 0 var(--ap-space-3);
+  font-family: var(--ap-font-display);
+  font-size: inherit;
+  letter-spacing: var(--ap-tracking-display);
+  color: var(--ap-fg);
+}
+[data-ap-keys] h3 {
+  margin-block-start: var(--ap-space-4);
+  font-size: var(--ap-text-sm);
+}
+[data-ap-keys] dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--ap-space-2) var(--ap-space-4);
+  margin: 0;
+}
+[data-ap-keys] dl > div {
+  display: contents;
+}
+[data-ap-keys] dt {
+  display: flex;
+  justify-content: end;
+  gap: var(--ap-space-1);
+}
+[data-ap-keys] dd {
+  margin: 0;
+}

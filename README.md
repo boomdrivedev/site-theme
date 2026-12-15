@@ -43,6 +43,7 @@ Beside the accent, three tokens show a state, the same on every site:
 | `@agentplot/site-theme/base.css` | the tokens and the faces plus a page, headings and a column (`.ap-column`, `.ap-wide`), for a plain site with no stylesheet of its own |
 | `@agentplot/site-theme/starlight.css` | the faces, and the tokens mapped onto Starlight's colours and type (its caution is `--ap-warn`), room for the bar in its header, and the mark's size |
 | `@agentplot/site-theme/acts.json` | each act that a review offers, with its label, key, fields and words in each state, the wait's shared lines and the cursor's keys ([The acts](#the-acts)) |
+| `@agentplot/site-theme/acts.css` | the look of each act, drawn from the markup a page writes and the tokens alone; it imports `tokens.css` itself ([The acts](#the-acts)) |
 | `@agentplot/site-theme/review.js` | the keys of a review on a page that a tool draws in HTML, read from `acts.json` ([The acts](#the-acts)) |
 | `@agentplot/site-theme/FamilyBar.astro` | the strip naming the family, the current member marked; it also sets `--ap-accent` from the list |
 | `@agentplot/site-theme/FamilyFooter.astro` | each member with its line, status, site, and its design book where it has one |
@@ -204,6 +205,35 @@ A key is the browser's name for it, `KeyboardEvent.key`, such as `y`,
 Control-Return elsewhere. The words hold three placeholders, which the
 page fills: `{n}`, the paragraph's number; `{key}`, the key's name as
 timber's key store gives it; and `{time}`, the time left, as `1:14`.
+
+### Look: `acts.css`
+
+`acts.css` draws each part of an act from the attributes a page writes, so
+a page writes no class and no style of its own to draw one. It opens with
+`@import './tokens.css';`, so one link to it draws the acts on a site that
+builds the package and on a tool's page that serves the files side by
+side, in both themes. It writes no colour, length or face: each is a
+`--ap-` token (`style-comes-from-one-set-of-tokens`).
+
+| Part | What the page writes |
+|---|---|
+| review | `data-ap-review` around it |
+| list, item | `data-ap-list` around `data-ap-item="<id>"` elements |
+| paragraph | `data-ap-paragraph="<n>"` and `tabindex="-1"` |
+| note | `<form data-ap-note="<n>" hidden>` after its paragraph, with a `<label>` and a `<textarea name="words">`; `data-ap-state` is `saved` or `failed` once the page saves it |
+| answers | `data-ap-answers` around `<button data-ap-act="accept">`, `"send-back"`, `"drop"`; `<button data-ap-act="send">` where the page sends notes |
+| key hint | `<kbd>` in a control, with the act's key |
+| wait | `data-ap-wait` in the answers, with lines `data-ap-line="do"`, `"key"`, `"left"`, `"untouched"`, and on a failure `"why"`, `"next"`, `"program"`; `<button data-ap-cancel>` |
+| refusal | `data-ap-refusal`, with lines `"why"` and `"next"` |
+
+`review.js` writes the rest: `aria-current="true"` on the marked
+paragraph or item, `data-ap-draft` on a paragraph whose closed note holds
+words, and the key sheet, `<dialog data-ap-keys>`. A page that draws the
+acts by a script of its own, as the cloud's React does, writes the same.
+
+```html
+<link rel="stylesheet" href="/theme/acts.css" />
+```
 
 ### Keys: `review.js`
 
