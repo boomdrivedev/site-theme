@@ -1,0 +1,106 @@
+// The acts' cases: acts.json holds each act of a review with its words and
+// keys as specs/act-words-and-keys gives them.
+
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const src = join(import.meta.dir, '..', 'src');
+const read = (name: string) => readFileSync(join(src, name), 'utf8');
+const acts = JSON.parse(read('acts.json'));
+
+const answers = ['accept', 'send-back', 'drop'] as const;
+const signatureFails = {
+  timeout: ['The signature timed out.', 'Try again, then touch your key when it blinks.'],
+  'no-key': ["The page couldn't reach {key}.", "Check that it's plugged in, then try again."],
+};
+
+describe('acts.json', () => {
+  test('each act of a review has its entry', () => {
+    expect(Object.keys(acts.acts)).toEqual(['note', 'send', 'accept', 'send-back', 'drop']);
+    for (const [name, act] of Object.entries<{ label: string; key: string; signs: boolean }>(acts.acts)) {
+      expect(act.label, name).toBeString();
+      expect(act.label.length, name).toBeGreaterThan(0);
+      expect(act.key, name).toBeString();
+      expect(act.key.length, name).toBeGreaterThan(0);
+      expect(act.signs, name).toBe((answers as readonly string[]).includes(name));
+    }
+  });
+
+  test("the note's entry", () => {
+    expect(acts.acts.note).toEqual({
+      label: 'Note',
+      key: 'Enter',
+      also: ['n'],
+      signs: false,
+      fields: [{ name: 'words', label: 'Your note on ¶{n}' }],
+      save: { key: 'Mod+Enter', label: 'Save' },
+      close: { key: 'Escape', words: 'Your words stay here as a draft.' },
+      fails: { 'not-saved': ["Your note wasn't saved.", 'Your words are still here. Save it again.'] },
+    });
+  });
+
+  test("the send's entry", () => {
+    expect(acts.acts.send).toEqual({
+      label: 'Send notes',
+      key: 'Mod+Enter',
+      signs: false,
+      fails: { 'not-sent': ["Your notes weren't sent.", "They're still here. Send them again."] },
+    });
+  });
+
+  test('what each answer asks while the key waits', () => {
+    expect(answers.map((name) => [name, acts.acts[name].label, acts.acts[name].key, acts.acts[name].waits])).toEqual([
+      [
+        'accept',
+        'Accept',
+        'y',
+        { 'security-key': 'Touch your security key to accept.', passkey: 'Use your passkey to accept.' },
+      ],
+      [
+        'send-back',
+        'Send back',
+        'b',
+        { 'security-key': 'Touch your security key to send it back.', passkey: 'Use your passkey to send it back.' },
+      ],
+      [
+        'drop',
+        'Drop',
+        'd',
+        { 'security-key': 'Touch your security key to drop it.', passkey: 'Use your passkey to drop it.' },
+      ],
+    ]);
+  });
+
+  test('the reasons are optional', () => {
+    expect(acts.acts['send-back'].fields).toEqual([{ name: 'reason', label: 'Why you send it back', optional: true }]);
+    expect(acts.acts.drop.fields).toEqual([{ name: 'reason', label: 'Why you drop it', optional: true }]);
+    expect(acts.acts.accept.fields).toBeUndefined();
+  });
+
+  test('every answer fails in the same words', () => {
+    for (const name of answers) expect(acts.acts[name].fails, name).toEqual(signatureFails);
+  });
+
+  test("the wait's entry", () => {
+    expect(acts.wait).toEqual({
+      left: '{time} left',
+      cancel: { label: 'Cancel', key: 'Escape' },
+      untouched: 'This key signs with no touch.',
+    });
+  });
+
+  test("the cursor's entry", () => {
+    expect(Object.fromEntries(Object.entries<{ key: string; also?: string[] }>(acts.cursor).map(([move, { key, also }]) => [move, [key, ...(also ?? [])]]))).toEqual({
+      previous: ['ArrowUp', 'k'],
+      next: ['ArrowDown', 'j'],
+      into: ['ArrowRight', 'l'],
+      out: ['ArrowLeft', 'h'],
+      keys: ['?'],
+    });
+    for (const [move, { label }] of Object.entries<{ label: string }>(acts.cursor)) {
+      expect(label, move).toBeString();
+      expect(label.length, move).toBeGreaterThan(0);
+    }
+  });
+});

@@ -42,6 +42,7 @@ Beside the accent, three tokens show a state, the same on every site:
 | `@agentplot/site-theme/fonts.css` | the family's faces, Space Grotesk, IBM Plex Sans and IBM Plex Mono, from `@fontsource`; a site that imports `tokens.css` alone imports this beside it |
 | `@agentplot/site-theme/base.css` | the tokens and the faces plus a page, headings and a column (`.ap-column`, `.ap-wide`), for a plain site with no stylesheet of its own |
 | `@agentplot/site-theme/starlight.css` | the faces, and the tokens mapped onto Starlight's colours and type (its caution is `--ap-warn`), room for the bar in its header, and the mark's size |
+| `@agentplot/site-theme/acts.json` | each act that a review offers, with its label, key, fields and words in each state, the wait's shared lines and the cursor's keys ([The acts](#the-acts)) |
 | `@agentplot/site-theme/FamilyBar.astro` | the strip naming the family, the current member marked; it also sets `--ap-accent` from the list |
 | `@agentplot/site-theme/FamilyFooter.astro` | each member with its line, status, site, and its design book where it has one |
 | `@agentplot/site-theme/Family.astro` | the animated diagram; `highlight` names the member drawn in its accent |
@@ -153,6 +154,55 @@ the drawing the seven steps are text, each lit while it plays. A reader who
 asks for reduced motion gets the drawing stopped at the loop's last step,
 with every station holding what passed through it, and every step lit; a
 button pauses it for anyone else.
+
+## The acts
+
+An act that more than one page of the family offers, such as a note on a
+review or the accept that ends its round, has one design on every page:
+the same words in each of its states, the same keys and the same look.
+The theme holds each act's words and keys, its look and its browser
+test, and every page takes them from here, a site's through the npm
+package.
+
+### Words and keys: `acts.json`
+
+```json
+{
+  "cursor": {
+    "next": { "label": "Next paragraph or item", "key": "ArrowDown", "also": ["j"] }
+  },
+  "acts": {
+    "accept": {
+      "label": "Accept", "key": "y", "signs": true,
+      "waits": { "security-key": "Touch your security key to accept.", "passkey": "Use your passkey to accept." },
+      "fails": { "timeout": ["The signature timed out.", "Try again, then touch your key when it blinks."] }
+    }
+  },
+  "wait": { "left": "{time} left", "cancel": { "label": "Cancel", "key": "Escape" }, "untouched": "This key signs with no touch." }
+}
+```
+
+- `cursor` holds the keys that move a review's one cursor: `previous`,
+  `next`, `into` an item, `out` to the list, and `keys`, which shows every
+  key.
+- `acts` holds each act that a review offers: `note`, `send` (the notes),
+  and the round's three answers, `accept`, `send-back` and `drop`. Each
+  has its `label`, the `key` a page shows for it, the other keys that do
+  the same in `also`, and `signs`, whether a person's key signs it. An
+  act may give its `fields`, each with its `name` and `label` and
+  `optional` where it may be left empty; the note's `save` and `close`;
+  `waits`, the first line of the wait for each kind of key,
+  `security-key` and `passkey`; and `fails`, each cause with its two
+  lines, why and what to do next.
+- `wait` holds the lines that the wait for any key shows beside the
+  act's own: the time left, Cancel, and the line for a key that signs
+  with no touch.
+
+A key is the browser's name for it, `KeyboardEvent.key`, such as `y`,
+`?`, `Enter` or `ArrowDown`; `Mod+Enter` is Command-Return on a Mac and
+Control-Return elsewhere. The words hold three placeholders, which the
+page fills: `{n}`, the paragraph's number; `{key}`, the key's name as
+timber's key store gives it; and `{time}`, the time left, as `1:14`.
 
 ## Installing
 

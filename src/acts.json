@@ -1,0 +1,77 @@
+{
+  "cursor": {
+    "previous": { "label": "Previous paragraph or item", "key": "ArrowUp", "also": ["k"] },
+    "next": { "label": "Next paragraph or item", "key": "ArrowDown", "also": ["j"] },
+    "into": { "label": "Into the item", "key": "ArrowRight", "also": ["l"] },
+    "out": { "label": "Out to the list", "key": "ArrowLeft", "also": ["h"] },
+    "keys": { "label": "Every key", "key": "?" }
+  },
+  "acts": {
+    "note": {
+      "label": "Note",
+      "key": "Enter",
+      "also": ["n"],
+      "signs": false,
+      "fields": [{ "name": "words", "label": "Your note on ¶{n}" }],
+      "save": { "key": "Mod+Enter", "label": "Save" },
+      "close": { "key": "Escape", "words": "Your words stay here as a draft." },
+      "fails": {
+        "not-saved": ["Your note wasn't saved.", "Your words are still here. Save it again."]
+      }
+    },
+    "send": {
+      "label": "Send notes",
+      "key": "Mod+Enter",
+      "signs": false,
+      "fails": {
+        "not-sent": ["Your notes weren't sent.", "They're still here. Send them again."]
+      }
+    },
+    "accept": {
+      "label": "Accept",
+      "key": "y",
+      "signs": true,
+      "waits": {
+        "security-key": "Touch your security key to accept.",
+        "passkey": "Use your passkey to accept."
+      },
+      "fails": {
+        "timeout": ["The signature timed out.", "Try again, then touch your key when it blinks."],
+        "no-key": ["The page couldn't reach {key}.", "Check that it's plugged in, then try again."]
+      }
+    },
+    "send-back": {
+      "label": "Send back",
+      "key": "b",
+      "signs": true,
+      "fields": [{ "name": "reason", "label": "Why you send it back", "optional": true }],
+      "waits": {
+        "security-key": "Touch your security key to send it back.",
+        "passkey": "Use your passkey to send it back."
+      },
+      "fails": {
+        "timeout": ["The signature timed out.", "Try again, then touch your key when it blinks."],
+        "no-key": ["The page couldn't reach {key}.", "Check that it's plugged in, then try again."]
+      }
+    },
+    "drop": {
+      "label": "Drop",
+      "key": "d",
+      "signs": true,
+      "fields": [{ "name": "reason", "label": "Why you drop it", "optional": true }],
+      "waits": {
+        "security-key": "Touch your security key to drop it.",
+        "passkey": "Use your passkey to drop it."
+      },
+      "fails": {
+        "timeout": ["The signature timed out.", "Try again, then touch your key when it blinks."],
+        "no-key": ["The page couldn't reach {key}.", "Check that it's plugged in, then try again."]
+      }
+    }
+  },
+  "wait": {
+    "left": "{time} left",
+    "cancel": { "label": "Cancel", "key": "Escape" },
+    "untouched": "This key signs with no touch."
+  }
+}

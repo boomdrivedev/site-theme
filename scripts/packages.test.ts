@@ -27,6 +27,7 @@ const exports: Record<string, string> = {
   './starlight/Footer.astro': 'src/starlight/Footer.astro',
   './starlight/Banner.astro': 'src/starlight/Banner.astro',
   './fonts.css': 'src/fonts.css',
+  './acts.json': 'src/acts.json',
 };
 
 // The specifier a site writes for an export, such as

@@ -34,6 +34,7 @@
     "./family": "./src/family.ts",
     "./tokens.css": "./src/tokens.css",
     "./fonts.css": "./src/fonts.css",
+    "./acts.json": "./src/acts.json",
     "./base.css": "./src/base.css",
     "./starlight.css": "./src/starlight.css",
     "./FamilyBar.astro": "./src/FamilyBar.astro",
