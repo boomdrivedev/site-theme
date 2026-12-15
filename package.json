@@ -12,6 +12,7 @@
     "specs": "OPENSPEC_TELEMETRY=0 OPENSPEC_NO_UPDATE_CHECK=1 openspec validate --specs --strict --no-interactive",
     "changes": "sh scripts/check-changes.sh",
     "test": "bun test ./scripts",
+    "browser": "bun test ./tests/browser",
     "check": "bun run licenses && bun run specs && bun run changes && bun run test && bun run demo:build"
   },
   "repository": {
