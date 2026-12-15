@@ -173,11 +173,19 @@ or later for the Starlight parts.
 ## Working on it
 
 ```sh
-devenv shell             # bun and Playwright's Chromium, from devenv.nix
+devenv shell             # bun, Playwright's Chromium and OpenSpec, from devenv.nix
 bun run demo             # http://localhost:4321/site-theme/
 shots [dir]              # build the demo and screenshot it into dir
-bun run check            # the gate: each dependency's licence, the check's cases, the demo's build
+bun run check            # the gate: each dependency's licence, the specs and open changes, the checks' cases, the demo's build
 ```
+
+A change to the theme is OpenSpec's: `openspec/specs` holds what the
+theme does, and each open change under `openspec/changes` its proposal,
+design, tasks and the deltas to those specs. `bun run specs` validates
+the specs with `openspec validate --strict`, and `bun run changes` each
+open change the same way, and that it archives cleanly
+(`scripts/check-changes.sh`). OpenSpec's skills and commands for Claude
+are under `.claude/`, as the pinned OpenSpec writes them.
 
 The demo in `demo/` takes the theme both ways: a Starlight site standing in
 for millpond's, plain Astro pages under `/plain/<member>/`, one per member
