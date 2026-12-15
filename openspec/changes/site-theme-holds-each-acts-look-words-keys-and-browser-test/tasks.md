@@ -38,7 +38,7 @@
 ## 7. The crate
 
 - [x] 7.1 devenv.nix pins one Rust release with `languages.rust`, channel `stable` and an exact `version`, through the `rust-overlay` input in devenv.yaml and devenv.lock; `Cargo.toml` at the root names `site-theme`, edition 2024, licence `MIT OR Apache-2.0`, no version and no dependency, `[lib] path = "src/lib.rs"` and the `include` list of design decision 7; `src/lib.rs` gives `TOKENS_CSS`, `ACTS_CSS`, `ACTS_JSON`, `REVIEW_JS`, `ACT_TESTS_JS` and `FILES`; `Cargo.lock` is committed and `.gitignore` holds `target/`; `package.json` has the script `crate`, `cargo test --locked && cargo package --locked --allow-dirty`, which `check` runs before `bun run demo:build`. Check: `devenv shell -- bun run crate`.
-- [ ] 7.2 `src/lib.rs`'s tests prove "Each file as the tree holds it", "Each import resolves among the crate's files", "The manifest", and, from `cargo package --list`, "The packed crate". Check: `devenv shell -- bun run crate`.
+- [x] 7.2 `src/lib.rs`'s tests prove "Each file as the tree holds it", "Each import resolves among the crate's files", "The manifest", and, from `cargo package --list`, "The packed crate". Check: `devenv shell -- bun run crate`.
 - [ ] 7.3 `package.json`'s `files` leaves out `src/lib.rs`, and the README says how a tool takes the crate from Git at a tag and serves `FILES` under one folder, and that its page shows the tokens' fallback faces. `scripts/packages.test.ts` proves "The npm package's files" from `bun pm pack --dry-run`, and "The gate runs the crate's check" from `check` running `licenses`, `specs`, `changes`, `test`, `crate`, `demo:build` and `browser` in that order. Check: `devenv shell -- bun run test -t "packages"`.
 
 ## Workflow follow-up
