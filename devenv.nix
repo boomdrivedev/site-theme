@@ -1,5 +1,29 @@
 { pkgs, ... }:
 
+let
+  # OpenSpec, which `bun run specs` and `bun run changes` validate with and
+  # flume's change stages run: the release the family's kits pin, built as
+  # nixpkgs builds its older one. Bump the version, then each hash from the
+  # mismatch the build reports.
+  openspecVersion = "1.14.3";
+  openspec = pkgs.openspec.overrideAttrs (
+    finalAttrs: _: {
+      version = openspecVersion;
+      src = pkgs.fetchFromGitHub {
+        owner = "Fission-AI";
+        repo = "OpenSpec";
+        tag = "v${finalAttrs.version}";
+        hash = "sha256-tdTX0nkDe/aNZgLckh6/B6BtoSb40w0Y5qzg+d1LjHU=";
+      };
+      pnpmDeps = pkgs.fetchPnpmDeps {
+        inherit (finalAttrs) pname version src;
+        pnpm = pkgs.pnpm_10;
+        fetcherVersion = 3;
+        hash = "sha256-fKm4sBdTDeQfIiE0k301jtRbiuJrBE7YIEBu8RZxuXI=";
+      };
+    }
+  );
+in
 {
   # Every tool the package and its demo run is declared here, never assumed
   # on the machine.
@@ -8,6 +32,9 @@
     # The demo's screenshots: Playwright and the one browser it drives, from
     # Nix, the version package.json pins.
     pkgs.playwright-test
+    # The specs and changes under openspec/: the release pinned above, never
+    # the host's.
+    openspec
   ];
 
   env.PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers-chromium}";
