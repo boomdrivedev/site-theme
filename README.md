@@ -43,6 +43,7 @@ Beside the accent, three tokens show a state, the same on every site:
 | `@agentplot/site-theme/base.css` | the tokens and the faces plus a page, headings and a column (`.ap-column`, `.ap-wide`), for a plain site with no stylesheet of its own |
 | `@agentplot/site-theme/starlight.css` | the faces, and the tokens mapped onto Starlight's colours and type (its caution is `--ap-warn`), room for the bar in its header, and the mark's size |
 | `@agentplot/site-theme/acts.json` | each act that a review offers, with its label, key, fields and words in each state, the wait's shared lines and the cursor's keys ([The acts](#the-acts)) |
+| `@agentplot/site-theme/review.js` | the keys of a review on a page that a tool draws in HTML, read from `acts.json` ([The acts](#the-acts)) |
 | `@agentplot/site-theme/FamilyBar.astro` | the strip naming the family, the current member marked; it also sets `--ap-accent` from the list |
 | `@agentplot/site-theme/FamilyFooter.astro` | each member with its line, status, site, and its design book where it has one |
 | `@agentplot/site-theme/Family.astro` | the animated diagram; `highlight` names the member drawn in its accent |
@@ -203,6 +204,25 @@ A key is the browser's name for it, `KeyboardEvent.key`, such as `y`,
 Control-Return elsewhere. The words hold three placeholders, which the
 page fills: `{n}`, the paragraph's number; `{key}`, the key's name as
 timber's key store gives it; and `{time}`, the time left, as `1:14`.
+
+### Keys: `review.js`
+
+`review.js` walks a review by keys on a page that a tool draws in HTML.
+It is an ES module with no dependency and no build step: a tool serves
+it beside `acts.json`, in the same folder, with `acts.json` as
+`application/json`, and the page loads it as it is.
+
+```html
+<script type="module" src="/theme/review.js"></script>
+```
+
+It imports `./acts.json` with the type `json`, so every key it takes is
+the one `acts.json` names, and a key changed there changes here with no
+change to the script. It takes a key only while the focus is outside a
+text field, and none held with Alt, or with Command or Control but
+`Mod+Enter`. The cursor starts on the review's first paragraph; down or
+`j` and up or `k` walk the paragraphs, staying at either end, and the
+marked one carries `aria-current="true"` and is scrolled into view.
 
 ## Installing
 
