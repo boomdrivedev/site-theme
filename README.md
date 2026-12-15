@@ -338,6 +338,38 @@ opens the key sheet, finds each key with its label, and closes it with
 the cursor where it was. `tests` gives each test by its act's name in
 `acts.json`, and the cursor's, so a suite can run every one.
 
+### In a tool: the crate `site-theme`
+
+A tool that draws its own page in HTML, as boom page, Rollway's page and
+timber's status page do, takes the same files from the Rust crate
+`site-theme`, at the repository's root. It gives `TOKENS_CSS`,
+`ACTS_CSS`, `ACTS_JSON`, `REVIEW_JS` and `ACT_TESTS_JS`, each the bytes of
+its file under `src/`, and `FILES`, each file's name with its text. The
+tool serves `FILES` side by side under one folder of its page, each by
+its name and its type (`text/css`, `application/json`,
+`text/javascript`), since `acts.css` imports `./tokens.css` and
+`review.js` imports `./acts.json`:
+
+```rust
+// GET /theme/<name>
+fn theme(name: &str) -> Option<(&'static str, &'static str)> {
+    let (_, text) = site_theme::FILES.iter().find(|(file, _)| *file == name)?;
+    let kind = match name.rsplit_once('.')?.1 {
+        "css" => "text/css; charset=utf-8",
+        "json" => "application/json",
+        "js" => "text/javascript; charset=utf-8",
+        _ => return None,
+    };
+    Some((kind, text))
+}
+```
+
+The crate holds no faces: `fonts.css` imports npm packages, which only a
+bundler resolves. A tool's page draws in the tokens' fallback faces,
+`system-ui` and `ui-monospace`, or the family's own where the host has
+them installed. A tool writes `ACT_TESTS_JS` beside its own browser test
+and calls each act's test from it.
+
 ## Installing
 
 A site takes the theme from GitHub at a tag:
@@ -352,18 +384,27 @@ files into the site, so an edit shows at once and a new file needs
 `bun install` again. Tag the theme and return the site to the tag before
 it lands.
 
+A tool takes the crate from Git at the same tag:
+
+```toml
+[dependencies]
+site-theme = { git = "https://github.com/agentplot/site-theme", tag = "v0.1.0" }
+```
+
 The package ships its source: `.astro`, `.ts` and `.css` that the site's
-Astro compiles. It needs `astro` 7.2 or later, and `@astrojs/starlight` 0.42
+Astro compiles, and the acts' `.css`, `.json` and `.js`, which a site's
+bundler takes as they are. It needs `astro` 7.2 or later, and `@astrojs/starlight` 0.42
 or later for the Starlight parts.
 
 ## Working on it
 
 ```sh
-devenv shell             # bun, Playwright's Chromium and OpenSpec, from devenv.nix
+devenv shell             # bun, Playwright's Chromium, OpenSpec and Rust, from devenv.nix
 bun run demo             # http://localhost:4321/site-theme/
 shots [dir]              # build the demo and screenshot it into dir
+bun run crate            # the crate's tests, then the crate packed as Cargo packs it
 bun run browser          # the browser check: the reference review and the built demo, in Chromium
-bun run check            # the gate: each dependency's licence, the specs and open changes, the checks' cases, the demo's build, the browser check
+bun run check            # the gate: each dependency's licence, the specs and open changes, the checks' cases, the crate, the demo's build, the browser check
 ```
 
 A change to the theme is OpenSpec's: `openspec/specs` holds what the

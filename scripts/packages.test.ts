@@ -1,6 +1,7 @@
 // The packages' cases: each export of package.json resolves by the
 // package's own name to its file under src/, as a site's import resolves
-// it (specs/theme-packages).
+// it; the npm package holds each exported file and none of the crate's
+// source; and the gate runs the crate's check (specs/theme-packages).
 
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
@@ -10,6 +11,7 @@ const repository = join(import.meta.dir, '..');
 const manifest = JSON.parse(readFileSync(join(repository, 'package.json'), 'utf8')) as {
   name: string;
   exports: Record<string, string>;
+  scripts: Record<string, string>;
 };
 
 // Each export the package gives, with its file under src/: those it gave
@@ -46,5 +48,20 @@ describe('packages', () => {
     const resolved = Bun.resolveSync(specifier(path), import.meta.dir);
     expect(relative(repository, resolved)).toBe(file);
     expect(existsSync(resolved)).toBe(true);
+  });
+
+  test("the npm package's files", () => {
+    const pack = Bun.spawnSync(['bun', 'pm', 'pack', '--dry-run'], { cwd: repository, stdout: 'pipe', stderr: 'pipe' });
+    expect(pack.exitCode).toBe(0);
+    const files = [...pack.stdout.toString().matchAll(/^packed\s+\S+\s+(.+)$/gm)].map(([, file]) => file.trim());
+    for (const file of Object.values(exports)) expect(files).toContain(file);
+    expect(files.filter((file) => file.endsWith('.rs'))).toEqual([]);
+  });
+
+  test("the gate runs the crate's check", () => {
+    expect(manifest.scripts.crate).toBe('cargo test --locked && cargo package --locked --allow-dirty');
+    expect(manifest.scripts.check.split('&&').map((step) => step.trim())).toEqual(
+      ['licenses', 'specs', 'changes', 'test', 'crate', 'demo:build', 'browser'].map((script) => `bun run ${script}`),
+    );
   });
 });
