@@ -45,6 +45,7 @@ Beside the accent, three tokens show a state, the same on every site:
 | `@agentplot/site-theme/acts.json` | each act that a review offers, with its label, key, fields and words in each state, the wait's shared lines and the cursor's keys ([The acts](#the-acts)) |
 | `@agentplot/site-theme/acts.css` | the look of each act, drawn from the markup a page writes and the tokens alone; it imports `tokens.css` itself ([The acts](#the-acts)) |
 | `@agentplot/site-theme/review.js` | the keys of a review on a page that a tool draws in HTML, read from `acts.json` ([The acts](#the-acts)) |
+| `@agentplot/site-theme/act-tests.js` | the browser test of each act, which a page's own suite runs against itself ([The acts](#the-acts)) |
 | `@agentplot/site-theme/FamilyBar.astro` | the strip naming the family, the current member marked; it also sets `--ap-accent` from the list |
 | `@agentplot/site-theme/FamilyFooter.astro` | each member with its line, status, site, and its design book where it has one |
 | `@agentplot/site-theme/Family.astro` | the animated diagram; `highlight` names the member drawn in its accent |
@@ -280,6 +281,37 @@ script draws in the review: each row of its `<dl>` a `<div>` whose `<dt>`
 holds a `<kbd data-ap-key="<key>">` for each key, as `acts.json` names
 it, and whose `<dd>` holds its label. Escape closes it, and the cursor is
 where it was.
+
+### Browser tests: `act-tests.js`
+
+`act-tests.js` holds the browser test of each act, which every page that
+offers the act runs against itself
+(`what-a-person-does-on-a-page-is-proved-in-a-browser`). Each is an async
+function, `(page, options)`, handed a Playwright page that the suite has
+loaded at a review, and `options.acts`, the `acts.json` of the same copy
+of the package the page takes its words and keys from. It drives the
+page by keys, as a person would, and resolves where the page keeps the
+act's design; where the page departs, it throws an `Error` that names the
+act, the step and what it found. It imports nothing, not even
+Playwright, so a suite of any runner calls it:
+
+```js
+import { chromium } from 'playwright';
+import acts from '@agentplot/site-theme/acts.json' with { type: 'json' };
+import { note } from '@agentplot/site-theme/act-tests.js';
+
+const browser = await chromium.launch();
+const page = await browser.newPage();
+await page.goto('http://localhost:4000/review/42');
+await note(page, { acts }); // opens a note, keeps its draft through a reload, saves it
+await browser.close();
+```
+
+The note's test, `note(page, { acts })`, moves the cursor to the review's
+second paragraph, opens its note with the note's key and checks its
+label and that the focus is in its box, closes it with Escape and finds
+its draft through a reload, then saves it with `Mod+Enter` and finds the
+words submitted and the cursor and the focus back on the paragraph.
 
 ## Installing
 
