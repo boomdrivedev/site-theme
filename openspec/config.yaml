@@ -1,0 +1,60 @@
+schema: spec-driven
+
+context: |
+  site-theme is the look the Boomdrive family's sites share, the package
+  @agentplot/site-theme: one type scale and layout, the family bar across
+  the top, the family footer, the one list of the family and the family
+  diagram, for Starlight and plain Astro sites. Each site keeps its own
+  accent. src/family.ts is the one list: a member, its URLs and its
+  accents are named there and nowhere else. The package ships its
+  source, .astro, .ts and .css that each site's Astro compiles, and a
+  site takes it from GitHub at a tag. The theme is public, licensed MIT
+  OR Apache-2.0, and no dependency may bind its licence
+  (a-tools-dependencies-leave-its-license-free, in Boom).
+
+  The repository holds the package under src/, the demo under demo/,
+  which takes the theme both ways, a Starlight site and plain Astro
+  pages, by the package's name and exports, as a site does; the checks'
+  scripts and their cases under scripts/; its records under docs/adr/;
+  the merge queue (.config/sluice.toml), flume's binding
+  (.config/flume.toml) and OpenSpec. The designs it builds are in
+  boomdrivedev/blueprints, and the claims they rest on in Boom. Where
+  this repository and a design disagree, the design wins: a part of it
+  that no longer holds changes there first, never worked around here.
+
+  Stack: devenv for the shell (devenv.nix, pinned by devenv.lock), which
+  puts bun, Playwright's Chromium and OpenSpec on the path; bun for the
+  package, its scripts and the demo; Astro and Starlight for the demo.
+  Every tool runs through the shell: devenv shell -- <command>. Each
+  check is a script in package.json, and bun run check runs each one
+  the gate runs: the licence of each installed dependency (bun run
+  licenses), the specs and the open changes (bun run specs, bun run
+  changes), the scripts' cases (bun run test) and the demo's build (bun
+  run demo:build). sluice gates every merge into a bolt and onto main
+  with bun run check, in the devenv shell. bun run shots, the demo's
+  screenshots, is run by hand.
+
+  Commits: stage by pathspec and commit the paths you wrote, git add
+  <paths>, then git commit -m "<subject>" -- <paths>; never -a, never
+  add . Conventional Commits subjects, scoped to the part of the tree
+  touched where one part is.
+
+rules:
+  specs:
+    - "A spec changes only through a delta in the change that builds it, and each scenario is one a check in bun run check proves. A scenario no existing check proves is a check this change adds, in its tasks; never a step done by hand."
+    - "Before you commit a change's specs, run the repository's check of each open change as it would archive (`bun run changes` in the shell) and fix each requirement it refuses. A requirement, as the archive writes it, holds 500 characters or less."
+  design:
+    - "Name each part of the design in boomdrivedev/blueprints, and each claim in Boom, that this design relies on. Where the design departs from one, name it and say why."
+  tasks:
+    - "Each task says what must be true and names the check that proves it, run as `devenv shell -- bun run <script>`. No task is a step done by hand, a deploy or work after the landing."
+    - "A task that edits a spec names `bun run changes` as its check."
+    - "A task that adds a check adds it as a script in package.json that bun run check runs, with its cases under scripts/ where it is a script of the theme's own."
+    - "A task that adds a tool pins its version in devenv.nix, or package.json for a package bun installs, never a range, and runs it from there."
+    - "The last task runs bun run check."
+
+operations:
+  apply:
+    guidance:
+      - "Tick a task only once the check it names passes, run as the task names it."
+      - "Where a task leaves a detail open, decide it the way a careful engineer would from the design in boomdrivedev/blueprints, the claims in Boom, openspec/specs, the README and the code, in that order, and name each choice in your summary. An open detail is not a reason to pause."
+      - "Pause only when the same check still fails after two attempts, or when passing would mean changing the design, a claim in Boom or a spec under openspec/specs that the task does not tell you to change."

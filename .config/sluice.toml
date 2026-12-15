@@ -1,8 +1,10 @@
 # sluice gates every merge into a bolt and onto main with `bun run check`,
 # in the package's devenv shell: the licence of each dependency that bun
 # installed (`bun run licenses`, a-tools-dependencies-leave-its-license-free),
-# the check's own cases (`bun run test`), and the demo's build
-# (`bun run demo:build`), the one build the package has. main and the bolts
+# the specs under openspec/ (`bun run specs`), each open change and that it
+# archives cleanly (`bun run changes`), the checks' own cases
+# (`bun run test`), and the demo's build (`bun run demo:build`), the one
+# build the package has. main and the bolts
 # live on GitHub: every round fetches them from origin and forms on what it
 # holds, and a landing is a leased push as the host's [forge] app. crew
 # makes each bolt there with `sluice branch create`.
