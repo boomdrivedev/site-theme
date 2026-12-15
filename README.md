@@ -227,6 +227,17 @@ page with a list of items, the cursor starts on the first item, where up
 and down walk the items; right or `l` steps into the marked item, onto
 its first paragraph, and left or `h` back out to it.
 
+Enter or `n` opens the note under the marked paragraph, the page's
+`<form data-ap-note>`, with the focus in its box; the note is on the whole
+paragraph, and the script selects no words. In the box, Command-Return
+or Control-Return calls the form's `requestSubmit()`, so the page's own
+handler saves it, by a script or a plain POST, and the cursor and the
+focus go back to the paragraph. Escape closes the box and keeps its words
+on the paragraph as a draft, marked `data-ap-draft`, in the tab's session
+storage under `ap-draft:<path>:<item>:<n>`, through a reload, until the
+page marks the note `data-ap-state="saved"`. The script never reloads,
+redraws or navigates the page.
+
 ## Installing
 
 A site takes the theme from GitHub at a tag:

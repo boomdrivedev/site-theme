@@ -13,6 +13,14 @@
 // the README's table gives the markup a page writes. It takes a key only
 // while the focus is outside a text field, and none held with Alt, or
 // with Command or Control but those acts.json binds with Mod+.
+//
+// A note is on the whole paragraph the cursor marks: the note's key opens
+// the page's note form under it, and in its box the note's save key
+// submits the form to the page's own handler, and its close key closes
+// the box and keeps the words on the paragraph as a draft, through a
+// reload, until the page marks the note saved
+// (no-page-loses-what-a-person-has-typed). It never reloads, redraws or
+// navigates the page.
 import acts from './acts.json' with { type: 'json' };
 
 // The name of the key an event gives, as acts.json writes it: Mod+ and the
@@ -20,10 +28,13 @@ import acts from './acts.json' with { type: 'json' };
 const nameOf = (event) => (event.metaKey || event.ctrlKey ? `Mod+${event.key}` : event.key);
 
 // Each key a review takes outside a text field, with the move of the
-// cursor it makes.
+// cursor it makes or the act it does.
 const outside = new Map();
 for (const [move, { key, also = [] }] of Object.entries(acts.cursor)) {
   for (const name of [key, ...also]) outside.set(name, { move });
+}
+for (const [act, { key, also = [] }] of Object.entries(acts.acts)) {
+  for (const name of [key, ...also]) outside.set(name, { act });
 }
 
 // Whether the focus is in a text field, where the review takes no key.
@@ -46,6 +57,39 @@ const first = () => (list() ? items()[0] : paragraphs(review)[0]);
 // the paragraphs of one item, or the review's paragraphs.
 const siblings = (element) =>
   isItem(element) ? items() : paragraphs((list() && element.closest('[data-ap-item]')) || review);
+
+// A paragraph's note form, and a note form's paragraph: the one of the
+// same number in the same item, or in the review.
+const scopeOf = (element) => (list() && element.closest('[data-ap-item]')) || review;
+const noteOf = (paragraph) =>
+  scopeOf(paragraph).querySelector(`[data-ap-note="${CSS.escape(paragraph.dataset.apParagraph)}"]`);
+const paragraphOf = (note) =>
+  scopeOf(note).querySelector(`[data-ap-paragraph="${CSS.escape(note.dataset.apNote)}"]`);
+const boxOf = (note) => note.querySelector('textarea[name="words"]') ?? note.querySelector('textarea');
+
+// A paragraph's draft, kept in the tab's session storage under
+// ap-draft:<path>:<item>:<n>. Storage that the browser refuses keeps no
+// draft, and the page works on without it.
+const draftKey = (paragraph) =>
+  `ap-draft:${location.pathname}:${paragraph.closest('[data-ap-item]')?.dataset.apItem ?? ''}:${paragraph.dataset.apParagraph}`;
+const drafts = {
+  read(paragraph) {
+    try {
+      return sessionStorage.getItem(draftKey(paragraph));
+    } catch {
+      return null;
+    }
+  },
+  write(paragraph, words) {
+    try {
+      if (words.trim()) sessionStorage.setItem(draftKey(paragraph), words);
+      else sessionStorage.removeItem(draftKey(paragraph));
+    } catch {}
+  },
+};
+
+// Shows a paragraph's draft mark where its note holds words not saved.
+const showDraft = (paragraph, words) => paragraph.toggleAttribute('data-ap-draft', Boolean(words?.trim()));
 
 // Marks one paragraph or item, and moves the focus and the view to it.
 function mark(element, { focus = true } = {}) {
@@ -85,22 +129,114 @@ const moves = {
   },
 };
 
+// Opens the marked paragraph's note with the focus in its box, ready to
+// type or to take a dictation program's words. It selects no words: the
+// note is on the whole paragraph.
+function openNote() {
+  const note = !isItem(marked) && noteOf(marked);
+  const box = note && boxOf(note);
+  if (!box) return false;
+  note.hidden = false;
+  box.focus();
+  box.setSelectionRange(box.value.length, box.value.length);
+  return true;
+}
+
+// Submits a note to the page's own handler, keeping its words until the
+// page marks it saved, then closes its box.
+function saveNote(note, box) {
+  const paragraph = paragraphOf(note);
+  if (paragraph) drafts.write(paragraph, box.value);
+  note.requestSubmit();
+  closeBox(note, paragraph);
+}
+
+// Closes a note's box, keeping its words on the paragraph as a draft.
+function keepNote(note, box) {
+  const paragraph = paragraphOf(note);
+  if (paragraph) {
+    drafts.write(paragraph, box.value);
+    showDraft(paragraph, box.value);
+  }
+  closeBox(note, paragraph);
+}
+
+function closeBox(note, paragraph) {
+  note.hidden = true;
+  mark(paragraph);
+}
+
+// Once the page marks a note saved, its draft is gone; once it marks it
+// failed, its words stay on the paragraph as a draft.
+function onState(records) {
+  for (const { target } of records) {
+    if (!(target instanceof Element) || !target.matches('[data-ap-note]')) continue;
+    const paragraph = paragraphOf(target);
+    const box = boxOf(target);
+    if (!paragraph || !box) continue;
+    const state = target.getAttribute('data-ap-state');
+    if (state === 'saved') {
+      drafts.write(paragraph, '');
+      showDraft(paragraph, '');
+    } else if (state === 'failed') {
+      showDraft(paragraph, box.value);
+    }
+  }
+}
+
+// Puts each draft the tab kept back in its note's box, and its mark on its
+// paragraph, but a draft the page has since saved.
+function restoreDrafts() {
+  for (const note of review.querySelectorAll('[data-ap-note]')) {
+    const paragraph = paragraphOf(note);
+    const box = boxOf(note);
+    const words = paragraph && box && drafts.read(paragraph);
+    if (!words) continue;
+    if (note.getAttribute('data-ap-state') === 'saved' && box.value === words) {
+      drafts.write(paragraph, '');
+      continue;
+    }
+    box.value = words;
+    showDraft(paragraph, words);
+  }
+}
+
+const doers = {
+  note: openNote,
+};
+
+// The keys of a note's box: its save key and its close key.
+function onBoxKey(event, name) {
+  const note = event.target.closest('[data-ap-note]');
+  if (!note || event.target !== boxOf(note)) return;
+  if (name === acts.acts.note.save.key) {
+    event.preventDefault();
+    saveNote(note, event.target);
+  } else if (name === acts.acts.note.close.key) {
+    event.preventDefault();
+    keepNote(note, event.target);
+  }
+}
+
 function onKey(event) {
   if (event.defaultPrevented || event.isComposing || event.altKey) return;
-  if (inText(event.target)) return;
+  const name = nameOf(event);
+  if (inText(event.target)) return onBoxKey(event, name);
   if (!marked?.isConnected) mark(first(), { focus: false });
-  const taken = outside.get(nameOf(event));
+  const taken = outside.get(name);
   if (!taken) return;
   // Enter and Space on a control are the control's own.
   if ((event.key === 'Enter' || event.key === ' ') && event.target.closest?.('button, a[href], summary')) return;
-  const move = moves[taken.move];
-  if (move?.()) event.preventDefault();
+  const doer = taken.move ? moves[taken.move] : doers[taken.act];
+  if (doer?.()) event.preventDefault();
 }
 
 function start() {
   review = document.querySelector('[data-ap-review]');
   if (!review) return false;
   mark(first(), { focus: false });
+  restoreDrafts();
+  new MutationObserver(onState).observe(review, { subtree: true, attributeFilter: ['data-ap-state'] });
   document.addEventListener('keydown', onKey);
   return true;
 }

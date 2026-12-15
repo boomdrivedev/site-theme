@@ -73,3 +73,81 @@ describe('review keys: items', () => {
     }
   });
 });
+
+// What the stand-in for the tool did, in order.
+const toolLog = (page: Page) => page.evaluate(() => (window as unknown as { toolLog: string[] }).toolLog);
+
+// The element the focus is on, as ¶<n>, the box of note <n>, or its tag.
+const focused = (page: Page) =>
+  page.evaluate(() => {
+    const e = document.activeElement!;
+    if (e.hasAttribute('data-ap-paragraph')) return `¶${e.getAttribute('data-ap-paragraph')}`;
+    const note = e.closest('[data-ap-note]');
+    if (note && e.matches('textarea')) return `box ${note.getAttribute('data-ap-note')}`;
+    return e.tagName.toLowerCase();
+  });
+
+const hasDraft = (page: Page, n: number) => page.$eval(`[data-ap-paragraph="${n}"]`, (e) => e.hasAttribute('data-ap-draft'));
+
+describe('review keys: notes', () => {
+  test('opening a note', async () => {
+    const page = await browser.open('/review.html');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('n');
+    const note = page.locator('form[data-ap-note="2"]');
+    expect(await note.isVisible()).toBe(true);
+    expect(await note.locator('label').textContent()).toBe('Your note on ¶2');
+    expect(await focused(page)).toBe('box 2');
+    expect(await note.locator('textarea').inputValue()).toBe('');
+    expect(await page.locator('form[data-ap-note]:visible').count()).toBe(1);
+  });
+
+  test('saving a note', async () => {
+    const page = await browser.open('/review.html');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('Say which key');
+    await page.keyboard.press('Control+Enter');
+    expect(await toolLog(page)).toEqual(['note ¶2: Say which key']);
+    const note = page.locator('form[data-ap-note="2"]');
+    expect(await note.isHidden()).toBe(true);
+    expect(await marked(page)).toEqual(['¶2']);
+    expect(await focused(page)).toBe('¶2');
+    await page.waitForSelector('form[data-ap-note="2"][data-ap-state="saved"]', { state: 'attached' });
+    expect(await hasDraft(page, 2)).toBe(false);
+    await page.reload();
+    expect(await hasDraft(page, 2)).toBe(false);
+    expect(await note.locator('textarea').inputValue()).toBe('');
+  });
+
+  test('a draft through a reload', async () => {
+    const page = await browser.open('/review.html');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('Too long');
+    await page.keyboard.press('Escape');
+    expect(await page.locator('form[data-ap-note="3"]').isHidden()).toBe(true);
+    expect(await hasDraft(page, 3)).toBe(true);
+    expect(await marked(page)).toEqual(['¶3']);
+    expect(await focused(page)).toBe('¶3');
+    await page.reload();
+    expect(await hasDraft(page, 3)).toBe(true);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    expect(await focused(page)).toBe('box 3');
+    expect(await page.locator('form[data-ap-note="3"] textarea').inputValue()).toBe('Too long');
+    expect(await toolLog(page)).toEqual([]);
+  });
+
+  test("a letter typed in a note's box", async () => {
+    const page = await browser.open('/review.html');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('jky');
+    expect(await page.locator('form[data-ap-note="1"] textarea').inputValue()).toBe('jky');
+    expect(await marked(page)).toEqual(['¶1']);
+    expect(await focused(page)).toBe('box 1');
+    expect(await toolLog(page)).toEqual([]);
+  });
+});
