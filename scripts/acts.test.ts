@@ -1,9 +1,11 @@
 // The acts' cases: acts.json holds each act of a review with its words and
-// keys as specs/act-words-and-keys gives them.
+// keys as specs/act-words-and-keys gives them, and the acts check
+// (scripts/acts.ts) answers each copy that departs.
 
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { validateActs } from './acts';
 
 const src = join(import.meta.dir, '..', 'src');
 const read = (name: string) => readFileSync(join(src, name), 'utf8');
@@ -102,5 +104,30 @@ describe('acts.json', () => {
       expect(label, move).toBeString();
       expect(label.length, move).toBeGreaterThan(0);
     }
+  });
+});
+
+// A copy of acts.json as the package holds it, changed by `change`.
+function copy(change: (acts: any) => void) {
+  const acts = structuredClone(JSON.parse(read('acts.json')));
+  change(acts);
+  return acts;
+}
+
+describe('acts.json validates', () => {
+  // Each copy that departs, with what the check answers compared as a
+  // snapshot (wrong-input-is-one-table-of-cases-for-each-input).
+  const cases: [string, (acts: any) => void][] = [
+    ['a key with another name, Return', (acts) => (acts.acts.accept.key = 'Return')],
+    ['two entries on one key, a drop on y', (acts) => (acts.acts.drop.key = 'y')],
+    ['an unknown placeholder, {paragraph}', (acts) => (acts.acts.note.fields[0].label = 'Your note on {paragraph}')],
+  ];
+
+  test.each(cases)('%s', (_, change) => {
+    expect(validateActs(copy(change))).toMatchSnapshot();
+  });
+
+  test('the file as written', () => {
+    expect(validateActs(acts)).toEqual([]);
   });
 });

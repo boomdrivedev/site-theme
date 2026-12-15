@@ -1,0 +1,19 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`acts.json validates a key with another name, Return 1`] = `
+[
+  "accept: "Return" is not the browser's name for a key (acts.accept.key)",
+]
+`;
+
+exports[`acts.json validates two entries on one key, a drop on y 1`] = `
+[
+  "accept and drop each take "y" outside a text field (acts.accept.key, acts.drop.key)",
+]
+`;
+
+exports[`acts.json validates an unknown placeholder, {paragraph} 1`] = `
+[
+  "note: {paragraph} is no placeholder a page fills; the words hold {n}, {key} and {time} alone (acts.note.fields.0.label)",
+]
+`;
