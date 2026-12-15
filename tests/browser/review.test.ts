@@ -151,3 +151,45 @@ describe('review keys: notes', () => {
     expect(await toolLog(page)).toEqual([]);
   });
 });
+
+describe('review keys: answers', () => {
+  test('each answer by its key', async () => {
+    const page = await browser.open('/review.html');
+    for (const key of ['y', 'Escape', 'b', 'Escape', 'd']) await page.keyboard.press(key);
+    expect(await toolLog(page)).toEqual(['accept', 'cancel', 'send-back', 'cancel', 'drop']);
+  });
+
+  test('Mod+Enter sends the notes', async () => {
+    const page = await browser.open('/review.html');
+    await page.keyboard.press('ControlOrMeta+Enter');
+    expect(await toolLog(page)).toEqual(['send']);
+  });
+
+  test('a page with no answers', async () => {
+    const page = await browser.open('/review.html?departs=answers');
+    const before = await page.$eval('main', (e) => e.outerHTML);
+    await page.keyboard.press('y');
+    expect(await toolLog(page)).toEqual([]);
+    expect(await page.$eval('main', (e) => e.outerHTML)).toBe(before);
+  });
+
+  test('cancelling a waiting accept', async () => {
+    const page = await browser.open('/review.html');
+    await page.keyboard.press('y');
+    expect(await page.locator('[data-ap-wait]').isVisible()).toBe(true);
+    await page.keyboard.press('Escape');
+    expect(await toolLog(page)).toEqual(['accept', 'cancel']);
+    expect(await page.locator('[data-ap-wait]').count()).toBe(0);
+  });
+
+  test('a key changed in acts.json', async () => {
+    const changed = JSON.parse(await Bun.file(new URL('../../src/acts.json', import.meta.url)).text());
+    changed.acts.accept.key = 'a';
+    browser.serveActs(changed);
+    const page = await browser.open('/review.html');
+    await page.keyboard.press('y');
+    expect(await toolLog(page)).toEqual([]);
+    await page.keyboard.press('a');
+    expect(await toolLog(page)).toEqual(['accept']);
+  });
+});

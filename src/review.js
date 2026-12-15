@@ -21,6 +21,13 @@
 // reload, until the page marks the note saved
 // (no-page-loses-what-a-person-has-typed). It never reloads, redraws or
 // navigates the page.
+//
+// Each other act's key clicks the page's own control for it,
+// data-ap-act="<act>", and the page does the act and asks for the touch
+// (a-note-takes-no-touch-and-the-end-of-a-round-takes-one); a key whose
+// control the page lacks, or hides, does nothing. While a wait for a key
+// shows, the wait's cancel key clicks its data-ap-cancel, and the page
+// ends what it started for the act.
 import acts from './acts.json' with { type: 'json' };
 
 // The name of the key an event gives, as acts.json writes it: Mod+ and the
@@ -201,9 +208,30 @@ function restoreDrafts() {
   }
 }
 
-const doers = {
-  note: openNote,
-};
+// Whether a control is drawn on the page, and not hidden.
+const shown = (element) =>
+  Boolean(element) && (element.checkVisibility ? element.checkVisibility() : !element.closest('[hidden]'));
+
+// Clicks the page's control for an act, where it shows one.
+function act(name) {
+  const control = review.querySelector(`[data-ap-act="${CSS.escape(name)}"]`);
+  if (!shown(control)) return false;
+  control.click();
+  return true;
+}
+
+// Clicks the Cancel of a wait for a key that shows.
+function cancelWait() {
+  const cancel = [...review.querySelectorAll('[data-ap-wait] [data-ap-cancel]')].find(shown);
+  if (!cancel) return false;
+  cancel.click();
+  return true;
+}
+
+// What each act's key does: the note's opens it, and every other act's
+// clicks the page's control.
+const doers = Object.fromEntries(Object.keys(acts.acts).map((name) => [name, () => act(name)]));
+doers.note = openNote;
 
 // The keys of a note's box: its save key and its close key.
 function onBoxKey(event, name) {
@@ -223,10 +251,11 @@ function onKey(event) {
   const name = nameOf(event);
   if (inText(event.target)) return onBoxKey(event, name);
   if (!marked?.isConnected) mark(first(), { focus: false });
+  if (name === acts.wait.cancel.key && cancelWait()) return event.preventDefault();
   const taken = outside.get(name);
   if (!taken) return;
   // Enter and Space on a control are the control's own.
-  if ((event.key === 'Enter' || event.key === ' ') && event.target.closest?.('button, a[href], summary')) return;
+  if ((name === 'Enter' || name === ' ') && event.target.closest?.('button, a[href], summary')) return;
   const doer = taken.move ? moves[taken.move] : doers[taken.act];
   if (doer?.()) event.preventDefault();
 }

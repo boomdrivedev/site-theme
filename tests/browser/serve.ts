@@ -73,11 +73,13 @@ export function launch(): Promise<Browser> {
 /**
  * The browser and the server for one test file, started before its first
  * test and stopped after its last, with `open` for a fresh page at a path,
- * each closed after its test.
+ * each closed after its test, and `serveActs` for an acts.json of the
+ * test's own.
  */
-export function session(options: { acts?: unknown } = {}) {
+export function session() {
   let browser: Browser | undefined;
   let served: Served | undefined;
+  const options: { acts?: unknown } = {};
   const pages: Page[] = [];
   beforeAll(async () => {
     browser = await launch();
@@ -85,6 +87,7 @@ export function session(options: { acts?: unknown } = {}) {
   });
   afterEach(async () => {
     for (const page of pages.splice(0)) await page.context().close();
+    delete options.acts;
   });
   afterAll(async () => {
     await browser?.close();
@@ -93,6 +96,10 @@ export function session(options: { acts?: unknown } = {}) {
   return {
     get origin() {
       return served!.origin;
+    },
+    /** Serves `acts` as theme/acts.json, in place of the tree's, until the test ends. */
+    serveActs(acts: unknown) {
+      options.acts = acts;
     },
     /** A page in a context of its own, loaded at `path`. */
     async open(path: string, viewport = { width: 1024, height: 768 }): Promise<Page> {

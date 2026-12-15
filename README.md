@@ -238,6 +238,13 @@ storage under `ap-draft:<path>:<item>:<n>`, through a reload, until the
 page marks the note `data-ap-state="saved"`. The script never reloads,
 redraws or navigates the page.
 
+Outside a text field, `y`, `b` and `d` click the page's control for
+accept, send back and drop, and `Mod+Enter` its control for sending the
+notes, each `data-ap-act="<act>"`; the page's control does the act and
+asks for the touch, and a key whose control the page lacks or hides does
+nothing. While a wait for a key shows, Escape clicks its
+`data-ap-cancel`, and the page ends what it started for the act.
+
 ## Installing
 
 A site takes the theme from GitHub at a tag:
