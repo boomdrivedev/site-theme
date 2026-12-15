@@ -13,7 +13,7 @@
     "changes": "sh scripts/check-changes.sh",
     "test": "bun test ./scripts",
     "browser": "bun test ./tests/browser",
-    "check": "bun run licenses && bun run specs && bun run changes && bun run test && bun run demo:build"
+    "check": "bun run licenses && bun run specs && bun run changes && bun run test && bun run demo:build && bun run browser"
   },
   "repository": {
     "type": "git",

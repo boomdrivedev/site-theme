@@ -228,7 +228,8 @@ or later for the Starlight parts.
 devenv shell             # bun, Playwright's Chromium and OpenSpec, from devenv.nix
 bun run demo             # http://localhost:4321/site-theme/
 shots [dir]              # build the demo and screenshot it into dir
-bun run check            # the gate: each dependency's licence, the specs and open changes, the checks' cases, the demo's build
+bun run browser          # the browser check: the reference review and the built demo, in Chromium
+bun run check            # the gate: each dependency's licence, the specs and open changes, the checks' cases, the demo's build, the browser check
 ```
 
 A change to the theme is OpenSpec's: `openspec/specs` holds what the
