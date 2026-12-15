@@ -193,3 +193,27 @@ describe('review keys: answers', () => {
     expect(await toolLog(page)).toEqual(['accept']);
   });
 });
+
+describe('review keys: sheet', () => {
+  test('the key sheet', async () => {
+    const acts = JSON.parse(await Bun.file(new URL('../../src/acts.json', import.meta.url)).text());
+    const page = await browser.open('/review.html');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('?');
+    const sheet = page.locator('dialog[data-ap-keys]');
+    expect(await sheet.evaluate((e: HTMLDialogElement) => e.open)).toBe(true);
+    const rows = await sheet.locator('dl > div').evaluateAll((all) =>
+      all.map((row) => ({
+        keys: [...row.querySelectorAll('dt kbd')].map((k) => k.getAttribute('data-ap-key')),
+        label: row.querySelector('dd')?.textContent,
+      })),
+    );
+    const entries = [...Object.values(acts.cursor), ...Object.values(acts.acts)] as { key: string; also?: string[]; label: string }[];
+    for (const { key, also = [], label } of entries) expect(rows).toContainEqual({ keys: [key, ...also], label });
+    await page.keyboard.press('Escape');
+    expect(await sheet.evaluate((e: HTMLDialogElement) => e.open)).toBe(false);
+    expect(await marked(page)).toEqual(['¶2']);
+    await page.keyboard.press('j');
+    expect(await marked(page)).toEqual(['¶3']);
+  });
+});

@@ -245,6 +245,12 @@ asks for the touch, and a key whose control the page lacks or hides does
 nothing. While a wait for a key shows, Escape clicks its
 `data-ap-cancel`, and the page ends what it started for the act.
 
+`?` shows the sheet of every key, a `<dialog data-ap-keys>` that the
+script draws in the review: each row of its `<dl>` a `<div>` whose `<dt>`
+holds a `<kbd data-ap-key="<key>">` for each key, as `acts.json` names
+it, and whose `<dd>` holds its label. Escape closes it, and the cursor is
+where it was.
+
 ## Installing
 
 A site takes the theme from GitHub at a tag:

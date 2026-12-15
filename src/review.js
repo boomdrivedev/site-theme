@@ -28,6 +28,10 @@
 // control the page lacks, or hides, does nothing. While a wait for a key
 // shows, the wait's cancel key clicks its data-ap-cancel, and the page
 // ends what it started for the act.
+//
+// The cursor's keys key shows a sheet of every key, <dialog data-ap-keys>,
+// each with its label from acts.json; Escape closes it, and the cursor is
+// where it was.
 import acts from './acts.json' with { type: 'json' };
 
 // The name of the key an event gives, as acts.json writes it: Mod+ and the
@@ -121,6 +125,7 @@ function step(by) {
 // Each move of the cursor, answering whether it took the key: into and
 // out take none on a review with no list.
 const moves = {
+  keys: () => showKeys(),
   previous: () => step(-1),
   next: () => step(1),
   into() {
@@ -228,6 +233,64 @@ function cancelWait() {
   return true;
 }
 
+// A key's name as the sheet shows it: esc, ↵, an arrow, ⌘ or ctrl for Mod.
+const glyphs = { Enter: '↵', Escape: 'esc', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', ' ': 'space' };
+const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+const keyName = (key) =>
+  key.startsWith('Mod+') ? `${mac ? '⌘' : 'ctrl '}${keyName(key.slice(4))}` : (glyphs[key] ?? key);
+
+function element(tag, attributes = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  node.append(...children);
+  return node;
+}
+
+// A list of keys, each row its keys and its label.
+const keyList = (rows) =>
+  element(
+    'dl',
+    {},
+    ...rows.map(({ key, also = [], label }) =>
+      element(
+        'div',
+        {},
+        element('dt', {}, ...[key, ...also].map((name) => element('kbd', { 'data-ap-key': name }, keyName(name)))),
+        element('dd', {}, label),
+      ),
+    ),
+  );
+
+// The sheet of every key the review takes: the cursor's, each act's and
+// the wait's Cancel, then the keys of a note's box. Drawn once, in the
+// review, and shown as a modal dialog.
+let sheet;
+function showKeys() {
+  if (!sheet?.isConnected) {
+    const { note } = acts.acts;
+    sheet = element(
+      'dialog',
+      { 'data-ap-keys': '', 'aria-label': acts.cursor.keys.label },
+      element('h2', {}, acts.cursor.keys.label),
+      keyList([...Object.values(acts.cursor), ...Object.values(acts.acts), acts.wait.cancel]),
+      element('h3', {}, note.label),
+      keyList([note.save, { key: note.close.key, label: note.close.words }]),
+    );
+    sheet.addEventListener('close', () => marked?.focus({ preventScroll: true }));
+    review.append(sheet);
+  }
+  sheet.showModal();
+  return true;
+}
+
+// While the sheet shows, its key closes it, Escape closes it as a dialog
+// closes, and no other key moves the cursor or does an act.
+function onSheetKey(event, name) {
+  if (name !== acts.cursor.keys.key) return;
+  event.preventDefault();
+  sheet.close();
+}
+
 // What each act's key does: the note's opens it, and every other act's
 // clicks the page's control.
 const doers = Object.fromEntries(Object.keys(acts.acts).map((name) => [name, () => act(name)]));
@@ -249,6 +312,7 @@ function onBoxKey(event, name) {
 function onKey(event) {
   if (event.defaultPrevented || event.isComposing || event.altKey) return;
   const name = nameOf(event);
+  if (sheet?.open) return onSheetKey(event, name);
   if (inText(event.target)) return onBoxKey(event, name);
   if (!marked?.isConnected) mark(first(), { focus: false });
   if (name === acts.wait.cancel.key && cancelWait()) return event.preventDefault();
