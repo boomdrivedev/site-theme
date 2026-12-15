@@ -39,6 +39,21 @@ in
 
   env.PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers-chromium}";
 
+  # The crate (Cargo.toml), which `bun run crate` tests and packs: one Rust
+  # release, by its exact version, from the rust-overlay input in
+  # devenv.yaml, never the host's. Bump the version to one the locked
+  # overlay holds (`devenv update rust-overlay` moves it).
+  languages.rust = {
+    enable = true;
+    channel = "stable";
+    version = "1.100.1";
+    components = [
+      "rustc"
+      "cargo"
+      "rust-std"
+    ];
+  };
+
   scripts = {
     # The demo at http://localhost:4321/site-theme/.
     demo.exec = ''
