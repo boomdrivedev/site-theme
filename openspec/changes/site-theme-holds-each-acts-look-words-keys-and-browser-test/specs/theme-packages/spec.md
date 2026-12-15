@@ -46,13 +46,15 @@ tool serves them side by side under one folder.
 ### Requirement: The crate packs whole
 
 The crate SHALL pack, as Cargo packs it, with every file that it gives,
-and the packed crate SHALL build. It SHALL hold no other file of the
-theme but its manifest, its source, the README and the two licences.
+and the packed crate SHALL build. It SHALL hold no other file but its
+manifest, its source, the README, the two licences and the records that
+Cargo writes into every package: `Cargo.toml.orig`, `Cargo.lock` and
+`.cargo_vcs_info.json`.
 
 #### Scenario: The packed crate
 
 - **WHEN** `bun run crate` packs the crate
-- **THEN** Cargo's list of the package holds the five files, `src/lib.rs`, `Cargo.toml`, `README.md`, `LICENSE-MIT` and `LICENSE-APACHE` and nothing else, and the packed crate builds
+- **THEN** Cargo's list of the package holds the five files, `src/lib.rs`, `Cargo.toml`, `README.md`, `LICENSE-MIT` and `LICENSE-APACHE`, its only other files are Cargo's own records, `Cargo.toml.orig`, `Cargo.lock` and `.cargo_vcs_info.json`, and the packed crate builds
 
 ### Requirement: The crate names no version and depends on no crate
 
