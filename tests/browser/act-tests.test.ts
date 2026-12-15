@@ -72,3 +72,23 @@ describe('act tests: answers', () => {
     expect(message).toMatchInlineSnapshot(`"accept: the wait: it shows no line "key", the key's name "YubiKey 5C on your keyring · security key""`);
   });
 });
+
+describe('act tests: send and cursor', () => {
+  test('the send and the cursor on the reference review', async () => {
+    const page = await browser.open('/review.html');
+    await actTests.send(page, { acts });
+    expect(await page.evaluate(() => (window as unknown as { toolLog: string[] }).toolLog)).toEqual(['send']);
+    await actTests.cursor(page, { acts });
+    const list = await browser.open('/review.html?list');
+    await actTests.cursor(list, { acts });
+  });
+
+  test('the tests the file gives', async () => {
+    expect(Object.keys(actTests.tests).sort()).toEqual(['accept', 'cursor', 'drop', 'note', 'send', 'send-back']);
+    for (const run of Object.values(actTests.tests)) expect(run).toBeFunction();
+    const text = await Bun.file(new URL('../../src/act-tests.js', import.meta.url)).text();
+    const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    expect(code).not.toMatch(/\bimport\b/);
+    expect(code).not.toMatch(/\brequire\s*\(/);
+  });
+});

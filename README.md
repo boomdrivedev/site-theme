@@ -330,6 +330,14 @@ by Cancel, it presses Escape and finds the wait gone and the page's other
 forms as they were; ended by a failure, it finds why, what to do next
 and the program's own words, in that order.
 
+`send(page, { acts })` presses `Mod+Enter` outside a text field and finds
+the page's control for sending the notes activated. `cursor(page,
+{ acts })` walks the paragraphs, or the items and into one where the page
+has a list, by each of the cursor's keys, staying at either end, then
+opens the key sheet, finds each key with its label, and closes it with
+the cursor where it was. `tests` gives each test by its act's name in
+`acts.json`, and the cursor's, so a suite can run every one.
+
 ## Installing
 
 A site takes the theme from GitHub at a tag:

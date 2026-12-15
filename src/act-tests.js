@@ -404,3 +404,157 @@ export const sendBack = (page, options) => answer('send-back', page, options);
 
 /** The drop, as the accept's test proves the accept. */
 export const drop = (page, options) => answer('drop', page, options);
+
+/**
+ * The send of the notes: its key, outside a text field, activates the
+ * page's control for sending them.
+ *
+ * @param {import('playwright').Page} page a page loaded at a review
+ * @param {{ acts: object, timeout?: number }} options
+ */
+export async function send(page, { acts, timeout = 5000 }) {
+  const act = 'send';
+  const entry = acts.acts.send;
+  await loaded(page, act, timeout);
+
+  const finding = 'finding its control';
+  const control = await controlNow(page, act);
+  if (!control) departs(act, finding, `the page has no data-ap-act="${act}"`);
+  if (!control.shown) departs(act, finding, 'its control does not show');
+  if (control.words !== entry.label) departs(act, finding, `its control reads "${control.words}", where acts.json gives "${entry.label}"`);
+  if (!control.key) departs(act, finding, 'its control holds no <kbd> with its key');
+
+  // What the control does is kept in the tab, so a page that sends by a
+  // plain POST shows it too.
+  const sending = `sending with ${entry.key}`;
+  await page.evaluate(() => {
+    if (document.activeElement?.matches('input, textarea, select') || document.activeElement?.isContentEditable) {
+      document.activeElement.blur();
+    }
+    sessionStorage.removeItem('ap-act-test:sent');
+    document
+      .querySelector('[data-ap-review] [data-ap-act="send"]')
+      .addEventListener('click', () => sessionStorage.setItem('ap-act-test:sent', 'yes'), { capture: true, once: true });
+  });
+  await press(page, entry.key);
+  await waitFor(
+    page,
+    act,
+    sending,
+    () => sessionStorage.getItem('ap-act-test:sent') === 'yes',
+    async () => "the page's control for sending the notes was not activated",
+    timeout,
+  );
+  await page.evaluate(() => sessionStorage.removeItem('ap-act-test:sent'));
+}
+
+// How many items the review's list holds, and paragraphs an item or the
+// review holds.
+const counts = (page, item) =>
+  page.evaluate((item) => {
+    const review = document.querySelector('[data-ap-review]');
+    const list = review.querySelector('[data-ap-list]');
+    const scope = item == null ? review : list.querySelector(`[data-ap-item="${CSS.escape(item)}"]`);
+    return {
+      items: list?.querySelectorAll('[data-ap-item]').length ?? 0,
+      paragraphs: scope.querySelectorAll('[data-ap-paragraph]').length,
+    };
+  }, item);
+
+// The sheet of every key as the page shows it: whether it is open, and
+// each row's keys and label.
+const sheetNow = (page) =>
+  page.evaluate(() => {
+    const sheet = document.querySelector('dialog[data-ap-keys]');
+    return {
+      open: Boolean(sheet?.open),
+      rows: [...(sheet?.querySelectorAll('dl > div') ?? [])].map((row) => ({
+        keys: [...row.querySelectorAll('dt kbd')].map((kbd) => kbd.getAttribute('data-ap-key')),
+        label: row.querySelector('dd')?.textContent.trim() ?? null,
+      })),
+    };
+  });
+
+/**
+ * The cursor: up and down walk the paragraphs, or the items where the
+ * page has a list, staying at either end; right and left step into an
+ * item and back out, and do nothing on a page with no list; and the keys
+ * key shows each key with its label, and Escape closes the sheet with the
+ * cursor where it was.
+ *
+ * @param {import('playwright').Page} page a page loaded at a review
+ * @param {{ acts: object, timeout?: number }} options
+ */
+export async function cursor(page, { acts, timeout = 5000 }) {
+  const act = 'cursor';
+  const { previous, next, into, out, keys } = acts.cursor;
+  const start = await loaded(page, act, timeout);
+
+  // Presses a key and checks what the cursor marks then.
+  const where = (at) => (at.kind === 'item' ? `the item at ${at.place + 1}` : `the paragraph at ${at.place + 1}${at.item ? ` of "${at.item}"` : ''}`);
+  async function step(key, what, want) {
+    await press(page, key);
+    const at = await markedNow(page);
+    const ok = at.count === 1 && at.kind === want.kind && at.place === want.place && (want.kind === 'item' || at.item === want.item);
+    if (!ok) departs(act, `${what} with ${key}`, `${named(at)}${at.count === 1 ? ` at ${at.place + 1}` : ''}, where ${where(want)} should be`);
+  }
+
+  // Up and down among siblings, by each of their keys, and staying at
+  // either end.
+  async function walk(kind, item, count) {
+    const at = (place) => ({ kind, item, place });
+    for (const [down, up] of [[next.key, previous.key], ...(next.also ?? []).map((key, i) => [key, previous.also?.[i] ?? previous.key])]) {
+      if (count > 1) {
+        await step(down, 'walking down', at(1));
+        await step(up, 'walking up', at(0));
+      }
+    }
+    await step(previous.key, 'walking up at the first', at(0));
+    for (let place = 1; place < count; place += 1) await step(next.key, 'walking down', at(place));
+    await step(next.key, 'walking down at the last', at(count - 1));
+    for (let place = count - 2; place >= 0; place -= 1) await step(previous.key, 'walking up', at(place));
+  }
+
+  if (start.kind === 'item') {
+    const { items } = await counts(page, null);
+    await walk('item', start.item, items);
+    const first = start;
+    const { paragraphs } = await counts(page, first.item);
+    for (const [inKey, outKey] of [[into.key, out.key], ...(into.also ?? []).map((key, i) => [key, out.also?.[i] ?? out.key])]) {
+      await step(inKey, 'stepping into the item', { kind: 'paragraph', item: first.item, place: 0 });
+      if (paragraphs > 1) await step(next.key, 'walking down in the item', { kind: 'paragraph', item: first.item, place: 1 });
+      await step(outKey, 'stepping out to the list', { kind: 'item', place: 0 });
+    }
+  } else {
+    const { paragraphs } = await counts(page, null);
+    await walk('paragraph', null, paragraphs);
+    for (const key of [into.key, ...(into.also ?? []), out.key, ...(out.also ?? [])]) {
+      await step(key, 'a review with no list', { kind: 'paragraph', item: null, place: 0 });
+    }
+  }
+
+  // The sheet shows each key with its label, and closes with the cursor
+  // where it was.
+  const before = await markedNow(page);
+  const showing = `showing every key with ${keys.key}`;
+  await press(page, keys.key);
+  const sheet = await sheetNow(page);
+  if (!sheet.open) departs(act, showing, 'no <dialog data-ap-keys> opened');
+  const entries = [...Object.entries(acts.cursor), ...Object.entries(acts.acts)];
+  for (const [name, { key, also = [], label }] of entries) {
+    const row = sheet.rows.find((r) => r.keys.includes(key));
+    if (!row) departs(act, showing, `the sheet shows no row for ${name}'s ${key}`);
+    if (row.label !== label) departs(act, showing, `the row of ${key} reads "${row.label}", where acts.json gives "${label}"`);
+    for (const other of also) {
+      if (!row.keys.includes(other)) departs(act, showing, `the row of ${key} shows no ${other}`);
+    }
+  }
+  const closing = `closing the sheet with ${acts.wait.cancel.key}`;
+  await press(page, acts.wait.cancel.key);
+  if ((await sheetNow(page)).open) departs(act, closing, 'the sheet is still open');
+  const after = await markedNow(page);
+  if (JSON.stringify(after) !== JSON.stringify(before)) departs(act, closing, `${named(after)}, where the cursor was on ${where(before)}`);
+}
+
+/** Each act's test by its name in acts.json, and the cursor's. */
+export const tests = { note, send, accept, 'send-back': sendBack, drop, cursor };
