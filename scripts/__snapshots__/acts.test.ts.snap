@@ -17,3 +17,21 @@ exports[`acts.json validates an unknown placeholder, {paragraph} 1`] = `
   "note: {paragraph} is no placeholder a page fills; the words hold {n}, {key} and {time} alone (acts.note.fields.0.label)",
 ]
 `;
+
+exports[`stylesheet lint a literal colour 1`] = `
+[
+  "line 2: color: #fff is a colour of its own; take it from a --ap- token",
+]
+`;
+
+exports[`stylesheet lint a length but 0 1`] = `
+[
+  "line 3: padding: 12px writes 12px, a length of its own; take it from a --ap- token",
+]
+`;
+
+exports[`stylesheet lint a token tokens.css does not define 1`] = `
+[
+  "line 3: gap: var(--ap-nope) names --ap-nope, which tokens.css does not define",
+]
+`;

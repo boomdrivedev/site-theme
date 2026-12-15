@@ -1,11 +1,12 @@
 // The acts' cases: acts.json holds each act of a review with its words and
 // keys as specs/act-words-and-keys gives them, and the acts check
-// (scripts/acts.ts) answers each copy that departs.
+// (scripts/acts.ts) answers each copy that departs; a stylesheet of the
+// acts reads the tokens alone (specs/act-look).
 
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateActs } from './acts';
+import { lintStylesheet, validateActs } from './acts';
 
 const src = join(import.meta.dir, '..', 'src');
 const read = (name: string) => readFileSync(join(src, name), 'utf8');
@@ -129,5 +130,26 @@ describe('acts.json validates', () => {
 
   test('the file as written', () => {
     expect(validateActs(acts)).toEqual([]);
+  });
+});
+
+describe('stylesheet lint', () => {
+  const tokens = read('tokens.css');
+
+  // Each stylesheet that departs, with what the lint answers compared as a
+  // snapshot.
+  const cases: [string, string][] = [
+    ['a literal colour', '[data-ap-wait] {\n  color: #fff;\n}\n'],
+    ['a length but 0', '[data-ap-note] {\n  margin: 0;\n  padding: 12px;\n}\n'],
+    ['a token tokens.css does not define', '[data-ap-answers] {\n  display: flex;\n  gap: var(--ap-nope);\n}\n'],
+  ];
+
+  test.each(cases)('%s', (_, css) => {
+    expect(lintStylesheet(css, tokens)).toMatchSnapshot();
+  });
+
+  test('a stylesheet of tokens alone', () => {
+    const css = '/* 12px, #fff */\n[data-ap-note]:not([hidden]) {\n  padding: var(--ap-space-3) 0;\n  color: var(--ap-fg);\n  font-family: var(--ap-font-mono);\n  border: var(--ap-hairline) solid transparent;\n}\n';
+    expect(lintStylesheet(css, tokens)).toEqual([]);
   });
 });
