@@ -159,7 +159,7 @@
           leftLine.textContent = fill(acts.wait.left, { time: time() });
           if (left === 0) fail('timeout');
         }, 1000);
-        const failing = cause in act.fails ? setTimeout(() => fail(cause), Number(query.get('after') ?? 600)) : undefined;
+        const failing = cause in act.fails ? setTimeout(() => fail(cause), Number(query.get('after') ?? 1500)) : undefined;
         const stop = () => {
           clearInterval(ticks);
           clearTimeout(failing);

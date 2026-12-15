@@ -231,3 +231,176 @@ export async function note(page, { acts, words = 'A note kept as a draft, then s
   if (now.focus !== where) departs(act, saving, `the focus is on ${now.focus}, not on ${where}`);
   await page.evaluate(() => sessionStorage.removeItem('ap-act-test:submitted'));
 }
+
+// Each form of the page outside the answers, as it stands: whether it
+// shows, its state and its fields' values.
+const formsNow = (page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('form')]
+      .filter((form) => !form.closest('[data-ap-answers]'))
+      .map((form) => JSON.stringify([form.hidden, form.getAttribute('data-ap-state'), [...new FormData(form)]])),
+  );
+
+// The wait for a key as the page shows it: how many waits show, whether
+// this one is in the answers, its lines in order, and its Cancel.
+const waitNow = (page) =>
+  page.evaluate(() => {
+    const waits = [...document.querySelectorAll('[data-ap-wait]')].filter((w) => w.checkVisibility());
+    const [wait] = waits;
+    const cancel = wait?.querySelector('[data-ap-cancel]');
+    return {
+      count: waits.length,
+      inAnswers: Boolean(wait?.closest('[data-ap-answers]')),
+      lines: [...(wait?.querySelectorAll('[data-ap-line]') ?? [])].map((line) => [
+        line.getAttribute('data-ap-line'),
+        line.textContent.trim(),
+      ]),
+      cancel: cancel?.checkVisibility()
+        ? { words: cancel.textContent.trim(), key: Boolean(cancel.querySelector('kbd')) }
+        : null,
+    };
+  });
+
+// The page's control for an act: whether it shows, its words but its key,
+// and whether it holds its key in a <kbd>.
+const controlNow = (page, name) =>
+  page.evaluate((name) => {
+    const control = document.querySelector(`[data-ap-review] [data-ap-act="${CSS.escape(name)}"]`);
+    if (!control) return null;
+    const words = [...control.childNodes]
+      .filter((node) => !(node instanceof Element && node.matches('kbd')))
+      .map((node) => node.textContent)
+      .join('')
+      .trim();
+    return { shown: control.checkVisibility(), words, key: Boolean(control.querySelector('kbd')) };
+  }, name);
+
+// Checks that a wait's lines hold each expected line, in order, each with
+// its words: a string, or a pattern.
+function linesHold(act, step, lines, expected) {
+  let from = 0;
+  for (const [line, words, what] of expected) {
+    const at = lines.findIndex(([name], i) => i >= from && name === line);
+    if (at < 0) {
+      const anywhere = lines.some(([name]) => name === line);
+      departs(act, step, anywhere ? `its line "${line}", ${what}, is out of order` : `it shows no line "${line}", ${what}`);
+    }
+    const shown = lines[at][1];
+    if (words instanceof RegExp ? !words.test(shown) : shown !== words) {
+      departs(act, step, `its line "${line}" reads "${shown}", where it should read ${what}`);
+    }
+    from = at + 1;
+  }
+}
+
+// The test of an answer that a person's key signs: its key starts the
+// wait, the wait shows its lines, and the act ends by Cancel or by a
+// failure.
+async function answer(act, page, { acts, key, end = 'cancel', timeout = 5000 }) {
+  const entry = acts.acts[act];
+  if (!key || !(key.kind in entry.waits)) {
+    throw new Error(`${act}: its options: key.kind is one of ${Object.keys(entry.waits).join(', ')}`);
+  }
+  await loaded(page, act, timeout);
+  const forms = await formsNow(page);
+
+  // The page's control, with its label and its key.
+  const finding = 'finding its control';
+  const control = await controlNow(page, act);
+  if (!control) departs(act, finding, `the page has no data-ap-act="${act}"`);
+  if (!control.shown) departs(act, finding, `its control does not show`);
+  if (control.words !== entry.label) departs(act, finding, `its control reads "${control.words}", where acts.json gives "${entry.label}"`);
+  if (!control.key) departs(act, finding, `its control holds no <kbd> with its key`);
+
+  // Its key starts the wait, at the act and nowhere else.
+  const starting = `starting the wait with ${entry.key}`;
+  await press(page, entry.key);
+  await waitFor(
+    page,
+    act,
+    starting,
+    () => [...document.querySelectorAll('[data-ap-wait]')].some((w) => w.checkVisibility()),
+    async () => 'no wait for a key showed',
+    timeout,
+  );
+  const wait = await waitNow(page);
+  const waiting = 'the wait';
+  if (wait.count !== 1) departs(act, waiting, `${wait.count} waits show`);
+  if (!wait.inAnswers) departs(act, waiting, 'it shows outside the answers');
+  const time = fill(acts.wait.left, { time: '\u0000' })
+    .split('\u0000')
+    .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('\\d+:\\d\\d');
+  const touchless = key.touch === false;
+  linesHold(act, waiting, wait.lines, [
+    ['do', entry.waits[key.kind], `"${entry.waits[key.kind]}"`],
+    ['key', key.name, `the key's name "${key.name}"`],
+    ...(touchless ? [['untouched', acts.wait.untouched, `"${acts.wait.untouched}"`]] : []),
+    ['left', new RegExp(`^${time}$`), `the time left, "${acts.wait.left}"`],
+  ]);
+  if (!touchless && wait.lines.some(([line]) => line === 'untouched')) {
+    departs(act, waiting, `it shows "${acts.wait.untouched}" for a key that asks for a touch`);
+  }
+  if (!wait.cancel) departs(act, waiting, `it shows no ${acts.wait.cancel.label}`);
+  if (!wait.cancel.words.startsWith(acts.wait.cancel.label)) {
+    departs(act, waiting, `its Cancel reads "${wait.cancel.words}", where acts.json gives "${acts.wait.cancel.label}"`);
+  }
+  if (!wait.cancel.key) departs(act, waiting, `its ${acts.wait.cancel.label} holds no <kbd> with its key`);
+
+  if (end === 'cancel') {
+    // Cancel's key ends the wait, the control shows again, and the page's
+    // other forms are as they were.
+    const cancelling = `cancelling with ${acts.wait.cancel.key}`;
+    await press(page, acts.wait.cancel.key);
+    await waitFor(
+      page,
+      act,
+      cancelling,
+      () => ![...document.querySelectorAll('[data-ap-wait]')].some((w) => w.checkVisibility()),
+      async () => 'the wait still shows',
+      timeout,
+    );
+    if (!(await controlNow(page, act))?.shown) departs(act, cancelling, 'its control does not show again');
+    if (JSON.stringify(await formsNow(page)) !== JSON.stringify(forms)) {
+      departs(act, cancelling, "the page's other forms are not as they were");
+    }
+    return;
+  }
+
+  // The failure: why, what to do next, then the program's own words.
+  const { fails: cause, program } = end;
+  if (!(cause in entry.fails)) throw new Error(`${act}: its options: end.fails is one of ${Object.keys(entry.fails).join(', ')}`);
+  const failing = `failing with ${cause}`;
+  await waitFor(
+    page,
+    act,
+    failing,
+    () => Boolean(document.querySelector('[data-ap-wait] [data-ap-line="why"]')?.checkVisibility()),
+    async () => 'the wait never showed why it failed',
+    timeout,
+  );
+  const [why, next] = entry.fails[cause];
+  const failed = await waitNow(page);
+  linesHold(act, failing, failed.lines, [
+    ['why', fill(why, { key: key.name }), `"${fill(why, { key: key.name })}"`],
+    ['next', next, `"${next}"`],
+    ['program', program, `the program's words "${program}"`],
+  ]);
+}
+
+/**
+ * The accept: its key starts the wait for the person's key, which shows
+ * what to do, the key's name and the time left with Cancel, and the act
+ * ends by Cancel or by the failure the page is set to give.
+ *
+ * @param {import('playwright').Page} page a page loaded at a review
+ * @param {{ acts: object, key: { kind: 'security-key' | 'passkey', name: string, touch?: boolean },
+ *   end?: 'cancel' | { fails: string, program: string }, timeout?: number }} options
+ */
+export const accept = (page, options) => answer('accept', page, options);
+
+/** The send back, as the accept's test proves the accept. */
+export const sendBack = (page, options) => answer('send-back', page, options);
+
+/** The drop, as the accept's test proves the accept. */
+export const drop = (page, options) => answer('drop', page, options);

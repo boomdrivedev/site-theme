@@ -313,6 +313,23 @@ label and that the focus is in its box, closes it with Escape and finds
 its draft through a reload, then saves it with `Mod+Enter` and finds the
 words submitted and the cursor and the focus back on the paragraph.
 
+The round's answers, `accept`, `sendBack` and `drop`, each take the key
+the page will ask for and how the act ends, by Cancel or by a failure:
+
+```js
+const key = { kind: 'security-key', name: 'YubiKey 5C on your keyring · security key' };
+await accept(page, { acts, key, end: 'cancel' });
+await sendBack(page, { acts, key, end: { fails: 'timeout', program: 'operation timed out' } });
+```
+
+Each finds the act's control with its label and its `<kbd>`, presses its
+key, and finds the wait in the answers with its lines in order: what to
+do for the key's `kind`, the key's `name`, "This key signs with no touch."
+where the key has `touch: false`, and the time left beside Cancel. Ended
+by Cancel, it presses Escape and finds the wait gone and the page's other
+forms as they were; ended by a failure, it finds why, what to do next
+and the program's own words, in that order.
+
 ## Installing
 
 A site takes the theme from GitHub at a tag:
