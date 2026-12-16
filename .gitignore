@@ -6,3 +6,7 @@ dist/
 devenv.local.nix
 .DS_Store
 demo/shots/
+target/
+
+# moon's cache, beside its configuration in .moon/.
+.moon/cache/

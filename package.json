@@ -1,6 +1,5 @@
 {
   "name": "@agentplot/site-theme",
-  "version": "0.1.0",
   "description": "The Boomdrive family's site theme: type and layout, the family bar and footer, the family list and the family diagram, for Starlight and plain Astro sites.",
   "license": "MIT OR Apache-2.0",
   "type": "module",
@@ -8,11 +7,7 @@
     "demo": "astro dev --root demo",
     "demo:build": "astro build --root demo",
     "shots": "bun run demo/scripts/shots.ts",
-    "licenses": "bun run scripts/licenses.ts",
-    "specs": "OPENSPEC_TELEMETRY=0 OPENSPEC_NO_UPDATE_CHECK=1 openspec validate --specs --strict --no-interactive",
-    "changes": "sh scripts/check-changes.sh",
-    "test": "bun test ./scripts",
-    "check": "bun run licenses && bun run specs && bun run changes && bun run test && bun run demo:build"
+    "check": "moon run ':#check-static'"
   },
   "repository": {
     "type": "git",
@@ -33,6 +28,11 @@
     ".": "./src/index.ts",
     "./family": "./src/family.ts",
     "./tokens.css": "./src/tokens.css",
+    "./fonts.css": "./src/fonts.css",
+    "./acts.json": "./src/acts.json",
+    "./review.js": "./src/review.js",
+    "./acts.css": "./src/acts.css",
+    "./act-tests.js": "./src/act-tests.js",
     "./base.css": "./src/base.css",
     "./starlight.css": "./src/starlight.css",
     "./FamilyBar.astro": "./src/FamilyBar.astro",
@@ -57,8 +57,11 @@
     }
   },
   "devDependencies": {
+    "@astrojs/check": "0.9.10",
     "@astrojs/starlight": "0.42.6",
+    "@types/bun": "1.4.2",
     "astro": "7.3.8",
-    "playwright": "1.61.1"
+    "playwright": "1.61.1",
+    "typescript": "6.0.3"
   }
 }

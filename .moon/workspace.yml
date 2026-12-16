@@ -1,0 +1,36 @@
+# moon runs site-theme's checks. Each part with its own language and
+# tooling is a project, with one task for each check:
+#   package  the npm package @agentplot/site-theme, the tree's root: its
+#            TypeScript, JavaScript, JSON and CSS, the Astro components,
+#            the demo, the checks under scripts/ and the browser tests; and
+#            what spans the tree, the licence of each dependency, the specs
+#            and the open changes (moon.yml)
+#   crate    the crate site-theme, whose Rust is crate/lib.rs and whose
+#            manifest is Cargo.toml at the root (crate/moon.yml)
+# A branch's policy requires checks by tag (.config/sluice.toml):
+#   check-static  each project's format, lint and typecheck tasks, and
+#                 package:licenses, which run no test and build nothing:
+#                 the one tag every branch of every boomdrive kit requires
+#                 (the user, 2026-12-03)
+# Each check is tagged with its layer too, which agents and people run by
+# hand and no gate requires:
+#   check-fast    every check: the static ones, each project's test task
+#                 (the package's checks' cases and its browser tests, the
+#                 crate's tests and its packing), the specs and the open
+#                 changes
+# A task whose inputs are identical to a run that passed on this host, in
+# any worktree, replays from .moon/cache/outputs (a link into the git
+# common dir, made by devenv.nix) instead of running again, so every
+# task's inputs name everything it reads from the tree.
+$schema: 'https://moonrepo.dev/schemas/workspace.json'
+
+projects:
+  package: '.'
+  crate: 'crate'
+
+# --affected compares against the merge-base with main.
+vcs:
+  client: 'git'
+  defaultBranch: 'main'
+
+telemetry: false

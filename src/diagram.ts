@@ -116,7 +116,15 @@ const wide: Layout = {
   H: 456,
   title: [24, 34],
   sub: 'beside',
-  heads: heads([[24, 66], [192, 66], [486, 66], [590, 66], [758, 66], [758, 440], [24, 440]]),
+  heads: heads([
+    [24, 66],
+    [192, 66],
+    [486, 66],
+    [590, 66],
+    [758, 66],
+    [758, 440],
+    [24, 440],
+  ]),
   hw: [24, 82],
   ed: [24, 182],
   mp: [192, 82],
@@ -135,16 +143,45 @@ const wide: Layout = {
   tr: [758, 290],
   trW: 140,
   links: [
-    [[170, 127], [192, 127]],
-    [[170, 227], [192, 227]],
-    [[466, 190], [486, 190]],
-    [[570, 125], [590, 125]],
-    [[570, 219], [590, 219]],
-    [[570, 313], [590, 313]],
-    [[736, 125], [758, 144]],
-    [[736, 219], [758, 172]],
+    [
+      [170, 127],
+      [192, 127],
+    ],
+    [
+      [170, 227],
+      [192, 227],
+    ],
+    [
+      [466, 190],
+      [486, 190],
+    ],
+    [
+      [570, 125],
+      [590, 125],
+    ],
+    [
+      [570, 219],
+      [590, 219],
+    ],
+    [
+      [570, 313],
+      [590, 313],
+    ],
+    [
+      [736, 125],
+      [758, 144],
+    ],
+    [
+      [736, 219],
+      [758, 172],
+    ],
   ],
-  back: [[663, 356], [663, 368], [430, 368], [430, 272]],
+  back: [
+    [663, 356],
+    [663, 368],
+    [430, 368],
+    [430, 272],
+  ],
   lane: 412,
   loop: [196, 440],
 };
@@ -158,7 +195,15 @@ const square: Layout = {
   H: 934,
   title: [24, 34],
   sub: 'beside',
-  heads: heads([[24, 66], [192, 66], [24, 302], [24, 388], [24, 516], [24, 738], [24, 898]]),
+  heads: heads([
+    [24, 66],
+    [192, 66],
+    [24, 302],
+    [24, 388],
+    [24, 516],
+    [24, 738],
+    [24, 898],
+  ]),
   hw: [24, 82],
   ed: [24, 182],
   mp: [192, 82],
@@ -177,16 +222,45 @@ const square: Layout = {
   tr: [24, 750],
   trW: 472,
   links: [
-    [[170, 127], [192, 127]],
-    [[170, 227], [192, 227]],
-    [[447, 272], [447, 314]],
-    [[97, 358], [97, 400]],
-    [[259, 358], [259, 400]],
-    [[421, 358], [421, 400]],
-    [[97, 486], [97, 528]],
-    [[259, 486], [259, 528]],
+    [
+      [170, 127],
+      [192, 127],
+    ],
+    [
+      [170, 227],
+      [192, 227],
+    ],
+    [
+      [447, 272],
+      [447, 314],
+    ],
+    [
+      [97, 358],
+      [97, 400],
+    ],
+    [
+      [259, 358],
+      [259, 400],
+    ],
+    [
+      [421, 358],
+      [421, 400],
+    ],
+    [
+      [97, 486],
+      [97, 528],
+    ],
+    [
+      [259, 486],
+      [259, 528],
+    ],
   ],
-  back: [[494, 443], [508, 443], [508, 177], [496, 177]],
+  back: [
+    [494, 443],
+    [508, 443],
+    [508, 177],
+    [496, 177],
+  ],
   lane: 872,
   loop: [24, 918],
 };
@@ -200,7 +274,15 @@ const tall: Layout = {
   H: 1162,
   title: [24, 34],
   sub: [24, 53],
-  heads: heads([[24, 80], [24, 210], [24, 440], [24, 524], [24, 746], [24, 968], [24, 1128]]),
+  heads: heads([
+    [24, 80],
+    [24, 210],
+    [24, 440],
+    [24, 524],
+    [24, 746],
+    [24, 968],
+    [24, 1128],
+  ]),
   hw: [24, 92],
   ed: [184, 92],
   mp: [24, 222],
@@ -219,16 +301,45 @@ const tall: Layout = {
   tr: [24, 980],
   trW: 306,
   links: [
-    [[97, 182], [97, 222]],
-    [[257, 182], [257, 222]],
-    [[281, 412], [281, 452]],
-    [[95, 496], [95, 536]],
-    [[259, 496], [259, 536]],
-    [[177, 496], [177, 632]],
-    [[95, 622], [95, 758]],
-    [[259, 622], [259, 758]],
+    [
+      [97, 182],
+      [97, 222],
+    ],
+    [
+      [257, 182],
+      [257, 222],
+    ],
+    [
+      [281, 412],
+      [281, 452],
+    ],
+    [
+      [95, 496],
+      [95, 536],
+    ],
+    [
+      [259, 496],
+      [259, 536],
+    ],
+    [
+      [177, 496],
+      [177, 632],
+    ],
+    [
+      [95, 622],
+      [95, 758],
+    ],
+    [
+      [259, 622],
+      [259, 758],
+    ],
   ],
-  back: [[242, 690], [337, 690], [337, 300], [330, 300]],
+  back: [
+    [242, 690],
+    [337, 690],
+    [337, 300],
+    [330, 300],
+  ],
   lane: 1102,
   loop: [24, 1146],
 };
@@ -262,8 +373,20 @@ class Sheet {
     const o = (v: number) => `opacity:${v}`;
     const f: [number, string][] =
       a <= 0
-        ? [[0, o(hi)], [b, o(hi)], [b + E, o(lo)], [100 - E, o(lo)], [100, o(hi)]]
-        : [[0, o(lo)], [a - E, o(lo)], [a, o(hi)], [b, o(hi)], [Math.min(b + E, 100), o(lo)]];
+        ? [
+            [0, o(hi)],
+            [b, o(hi)],
+            [b + E, o(lo)],
+            [100 - E, o(lo)],
+            [100, o(hi)],
+          ]
+        : [
+            [0, o(lo)],
+            [a - E, o(lo)],
+            [a, o(hi)],
+            [b, o(hi)],
+            [Math.min(b + E, 100), o(lo)],
+          ];
     if (a > 0 && b + E < 100) f.push([100, o(lo)]);
     return this.kf(id, f, false);
   }
@@ -294,8 +417,11 @@ function arrow(pts: Pt[]) {
   const [x1, y1] = pts[pts.length - 2];
   const [x2, y2] = pts[pts.length - 1];
   const a = Math.atan2(y2 - y1, x2 - x1);
-  const h = (r: number, d: number) => `${(x2 - Math.cos(a + d) * r).toFixed(1)},${(y2 - Math.sin(a + d) * r).toFixed(1)}`;
-  const line = [...pts.slice(0, -1), [x2 - Math.cos(a) * 3, y2 - Math.sin(a) * 3]].map(([x, y]) => `${+x.toFixed(1)},${+y.toFixed(1)}`);
+  const h = (r: number, d: number) =>
+    `${(x2 - Math.cos(a + d) * r).toFixed(1)},${(y2 - Math.sin(a + d) * r).toFixed(1)}`;
+  const line = [...pts.slice(0, -1), [x2 - Math.cos(a) * 3, y2 - Math.sin(a) * 3]].map(
+    ([x, y]) => `${+x.toFixed(1)},${+y.toFixed(1)}`,
+  );
   return (
     `<polyline class="fd-link fd-loop" points="${line.join(' ')}"/>` +
     `<path class="fd-head fd-loop-h" d="M${x2},${y2} L${h(7, 0.45)} L${h(7, -0.45)} Z"/>`
@@ -354,7 +480,13 @@ function draw(L: Layout, shared: Set<string>): { svg: string; css: string } {
   const mx = (f: number) => Math.round(L.ld[0] + 14 + (L.ldW - 28) * f);
   const [x0, xa, xb] = [mx(0), mx(0.4), mx(0.8)];
   const row = L.hw[1] + 45;
-  const ret: Pt[] = [[xa, mainY + 27], [xa, L.lane], [10, L.lane], [10, row], [L.hw[0], row]];
+  const ret: Pt[] = [
+    [xa, mainY + 27],
+    [xa, L.lane],
+    [10, L.lane],
+    [10, row],
+    [L.hw[0], row],
+  ];
 
   // The frame: Boomdrive, the Method the loop belongs to.
   put(`<rect class="fd-frame" width="${L.W}" height="${L.H}"/>`);
@@ -385,21 +517,35 @@ function draw(L: Layout, shared: Set<string>): { svg: string; css: string } {
   // The loop: each station hands on to the next, main's head hands on down
   // to timber from under its merge's label, and the return lane closes it.
   put(L.links.map(arrow).join(''));
-  put(arrow([[xb, mainY + 25], [xb, L.tr[1]]]));
+  put(
+    arrow([
+      [xb, mainY + 25],
+      [xb, L.tr[1]],
+    ]),
+  );
   put(`<polyline class="fd-halo" points="${L.back.map((p) => p.join(',')).join(' ')}"/>` + arrow(L.back));
   const d = 'M' + ret.map(([x, y]) => `${x},${y}`).join(' L');
   put(`<path class="fd-ret fd-loop" d="${d}"/>`);
-  s.kf('retlit', [
-    [0, 'stroke-dashoffset:1;opacity:1'],
-    [84, 'stroke-dashoffset:1;opacity:1'],
-    [92, 'stroke-dashoffset:0;opacity:1'],
-    [RESET, 'stroke-dashoffset:0;opacity:1'],
-    [RESET + 1.5, 'stroke-dashoffset:0;opacity:0'],
-    [98, 'stroke-dashoffset:1;opacity:0'],
-    [100, 'stroke-dashoffset:1;opacity:1'],
-  ], false);
+  s.kf(
+    'retlit',
+    [
+      [0, 'stroke-dashoffset:1;opacity:1'],
+      [84, 'stroke-dashoffset:1;opacity:1'],
+      [92, 'stroke-dashoffset:0;opacity:1'],
+      [RESET, 'stroke-dashoffset:0;opacity:1'],
+      [RESET + 1.5, 'stroke-dashoffset:0;opacity:0'],
+      [98, 'stroke-dashoffset:1;opacity:0'],
+      [100, 'stroke-dashoffset:1;opacity:1'],
+    ],
+    false,
+  );
   put(`<path class="fd-retlit ${s.name('retlit', false)}" d="${d}" pathLength="1"/>`);
-  put(arrow([[L.hw[0] - 12, row], [L.hw[0], row]]));
+  put(
+    arrow([
+      [L.hw[0] - 12, row],
+      [L.hw[0], row],
+    ]),
+  );
 
   // headwater: its report of the release, until the pin moves.
   {
@@ -413,7 +559,9 @@ function draw(L: Layout, shared: Set<string>): { svg: string; css: string } {
         `<text class="fd-mono" x="${x + 18}" y="${y + 49}">mise 2026.10.10</text></g>`,
     );
     put(`<text class="fd-xs fd-t ${s.show('hws1', 3, 92)}" x="${x + 14}" y="${y + 76}">new release · reported</text>`);
-    put(`<text class="fd-xs fd-ok ${s.show('hws2', 92, RESET)}" x="${x + 14}" y="${y + 76}">pinned · not reported</text>`);
+    put(
+      `<text class="fd-xs fd-ok ${s.show('hws2', 92, RESET)}" x="${x + 14}" y="${y + 76}">pinned · not reported</text>`,
+    );
   }
 
   // eddy: a recorded meeting.
@@ -437,9 +585,9 @@ function draw(L: Layout, shared: Set<string>): { svg: string; css: string } {
       `<g class="fd-st fd-of-millpond"><rect class="fd-box" x="${x}" y="${y}" width="${L.mpW}" height="${MP_H}" rx="8"/>` +
         `<text x="${x + 14}" y="${y + 24}"><tspan class="fd-name">millpond</tspan><tspan class="fd-m fd-xs" dx="8">the inbox</tspan></text></g>`,
     );
-    ['captures', 'signals', 'items'].forEach((c, i) =>
-      put(`<text class="fd-xs fd-m" x="${x + col[i]}" y="${y + 46}">${c}</text>`),
-    );
+    ['captures', 'signals', 'items'].forEach((c, i) => {
+      put(`<text class="fd-xs fd-m" x="${x + col[i]}" y="${y + 46}">${c}</text>`);
+    });
     const tag = (id: string, label: string, cx: number, a: number, b: number) =>
       `<g class="fd-tag ${s.show(id, a, b, 0.45)}"><circle cx="${x + cx + 3}" cy="${y + 172}" r="3"/>` +
       `<text class="fd-xs" x="${x + cx + 11}" y="${y + 176}">${label}</text></g>`;
@@ -452,10 +600,23 @@ function draw(L: Layout, shared: Set<string>): { svg: string; css: string } {
   // water moving while it carries them.
   {
     const [x, y] = L.fl;
-    const flow = s.kf('flow', [[0, 'stroke-dashoffset:0'], [44.5, 'stroke-dashoffset:0'], [52.5, 'stroke-dashoffset:-48'], [100, 'stroke-dashoffset:-48']], false);
+    const flow = s.kf(
+      'flow',
+      [
+        [0, 'stroke-dashoffset:0'],
+        [44.5, 'stroke-dashoffset:0'],
+        [52.5, 'stroke-dashoffset:-48'],
+        [100, 'stroke-dashoffset:-48'],
+      ],
+      false,
+    );
     const lines = L.upright
-      ? [20, L.flW - 20].map((dx) => `<line class="fd-flow ${flow}" x1="${x + dx}" y1="${y + 40}" x2="${x + dx}" y2="${y + L.flH - 12}"/>`)
-      : [14, L.flH - 14].map((dy) => `<line class="fd-flow ${flow}" x1="${x + 70}" y1="${y + dy}" x2="${x + L.flW - 12}" y2="${y + dy}"/>`);
+      ? [20, L.flW - 20].map(
+          (dx) => `<line class="fd-flow ${flow}" x1="${x + dx}" y1="${y + 40}" x2="${x + dx}" y2="${y + L.flH - 12}"/>`,
+        )
+      : [14, L.flH - 14].map(
+          (dy) => `<line class="fd-flow ${flow}" x1="${x + 70}" y1="${y + dy}" x2="${x + L.flW - 12}" y2="${y + dy}"/>`,
+        );
     put(
       `<g class="fd-st fd-of-flume"><rect class="fd-box" x="${x}" y="${y}" width="${L.flW}" height="${L.flH}" rx="8"/>` +
         lines.join('') +
@@ -482,14 +643,30 @@ function draw(L: Layout, shared: Set<string>): { svg: string; css: string } {
     const [bx, by] = add(L.sd, L.sdW - 24, 58);
     const ping = (id: string, a: number) => {
       const f = (t: number, k: number, o: number) => [t, `transform:scale(${k});opacity:${o}`] as [number, string];
-      const name = s.kf(id, [f(0, 0.5, 0), f(a, 0.5, 0), f(a + 0.1, 0.5, 0.9), f(a + 2, 2.1, 0), f(a + 2.1, 0.5, 0),
-        f(a + 2.2, 0.5, 0.9), f(a + 4.1, 2.1, 0), f(100, 0.5, 0)], false);
+      const name = s.kf(
+        id,
+        [
+          f(0, 0.5, 0),
+          f(a, 0.5, 0),
+          f(a + 0.1, 0.5, 0.9),
+          f(a + 2, 2.1, 0),
+          f(a + 2.1, 0.5, 0),
+          f(a + 2.2, 0.5, 0.9),
+          f(a + 4.1, 2.1, 0),
+          f(100, 0.5, 0),
+        ],
+        false,
+      );
       return `<circle class="fd-ping ${name}" cx="${bx}" cy="${by - 1}" r="9"/>`;
     };
     put(`<g class="fd-of-sounding">${ping('ping1', 53)}${ping('ping2', 54)}</g>`);
     put(`<g class="${fade('sdbot', 52.5)}">${bot([bx, by])}</g>`);
-    put(`<text class="fd-xs fd-ok ${fade('sdok', 58)}" x="${L.sd[0] + 14}" y="${L.sd[1] + 81}">conclusion accepted</text>`);
-    put(`<text class="fd-xs fd-m ${fade('tidy', 74.5)}" x="${L.wt[0] + 14}" y="${L.wt[1] + 66}">landed · tidied</text>`);
+    put(
+      `<text class="fd-xs fd-ok ${fade('sdok', 58)}" x="${L.sd[0] + 14}" y="${L.sd[1] + 81}">conclusion accepted</text>`,
+    );
+    put(
+      `<text class="fd-xs fd-m ${fade('tidy', 74.5)}" x="${L.wt[0] + 14}" y="${L.wt[1] + 66}">landed · tidied</text>`,
+    );
   }
 
   // sluice, and main beneath it.
@@ -511,16 +688,20 @@ function draw(L: Layout, shared: Set<string>): { svg: string; css: string } {
       // Every frame names every property: one left out is interpolated
       // from the frames that name it, across the whole loop.
       const f = (x: number, fill: string, o = 1) => `transform:scaleX(${x});fill:var(--fd-${fill});opacity:${o}`;
-      s.kf(id, [
-        [0, f(0, 'muted')],
-        [a, f(0, 'muted')],
-        [b, f(1, 'muted')],
-        [b + 0.5, f(1, 'ok')],
-        [RESET, f(1, 'ok')],
-        [RESET + 1.5, f(1, 'ok', 0)],
-        [98, f(0, 'muted')],
-        [100, f(0, 'muted')],
-      ], false);
+      s.kf(
+        id,
+        [
+          [0, f(0, 'muted')],
+          [a, f(0, 'muted')],
+          [b, f(1, 'muted')],
+          [b + 0.5, f(1, 'ok')],
+          [RESET, f(1, 'ok')],
+          [RESET + 1.5, f(1, 'ok', 0)],
+          [98, f(0, 'muted')],
+          [100, f(0, 'muted')],
+        ],
+        false,
+      );
       put(`<rect class="fd-bar ${s.name(id, false)}" x="${x + 90}" y="${y + yy}" width="${bar}" height="6" rx="3"/>`);
     }
     put(`<line class="fd-edge" x1="${x + 4}" y1="${mainY}" x2="${x + L.ldW - 4}" y2="${mainY}"/>`);
@@ -564,7 +745,13 @@ function draw(L: Layout, shared: Set<string>): { svg: string; css: string } {
   ];
   const until = (stops: Stop[], extra: Stop[] = []): Stop[] => {
     const last = [...stops, ...extra].at(-1)!;
-    return [...stops, ...extra, { t: RESET, at: last.at, o: last.o }, { t: RESET + 1.5, at: last.at, o: 0 }, { t: 98, at: stops[0].at, o: 0 }];
+    return [
+      ...stops,
+      ...extra,
+      { t: RESET, at: last.at, o: last.o },
+      { t: RESET + 1.5, at: last.at, o: 0 },
+      { t: 98, at: stops[0].at, o: 0 },
+    ];
   };
   const dim = (t: number, at: Pt, o = 0.5): Stop[] => [
     { t, at, o: 1 },
@@ -575,7 +762,10 @@ function draw(L: Layout, shared: Set<string>): { svg: string; css: string } {
     const len = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
     const total = len.reduce((a, b) => a + b, 0);
     let t = t0;
-    const stops: Stop[] = [{ t: t0 - 0.5, at: pts[0], o: 0 }, { t, at: pts[0], o: 1 }];
+    const stops: Stop[] = [
+      { t: t0 - 0.5, at: pts[0], o: 0 },
+      { t, at: pts[0], o: 1 },
+    ];
     len.forEach((l, i) => {
       t += (l / total) * dur;
       stops.push({ t, at: pts[i + 1], o: 1 });
@@ -626,8 +816,14 @@ function draw(L: Layout, shared: Set<string>): { svg: string; css: string } {
   const flume = (from: Pt, to: Pt, h: number, t: number): Stop[] => {
     const [x, y] = L.fl;
     const [a, b]: Pt[] = L.upright
-      ? [[x + 7, from[1]], [x + 7, to[1]]]
-      : [[from[0], y + (L.flH - h) / 2], [to[0], y + (L.flH - h) / 2]];
+      ? [
+          [x + 7, from[1]],
+          [x + 7, to[1]],
+        ]
+      : [
+          [from[0], y + (L.flH - h) / 2],
+          [to[0], y + (L.flH - h) / 2],
+        ];
     return [
       { t, at: from, o: 1, ease: true },
       { t: t + 1, at: a, o: 1, ease: true },
@@ -663,15 +859,22 @@ function draw(L: Layout, shared: Set<string>): { svg: string; css: string } {
         `<text class="fd-name" x="${x + 14}" y="${y + 24}">timber</text>` +
         `<text class="fd-xs fd-m" x="${x + 14}" y="${y + 40}">publishes what landed</text></g>`,
     );
-    token(
-      'dlv',
-      until(arrive(76.5, [xb - 38, mainY - 10], slot.tr, 3), dim(79.5, slot.tr, 0)),
-      change('bump mise'),
-    );
+    token('dlv', until(arrive(76.5, [xb - 38, mainY - 10], slot.tr, 3), dim(79.5, slot.tr, 0)), change('bump mise'));
     put(`<g class="${fade('trchip', 80)}">${at(slot.tr, chip('mise · signed', 92))}</g>`);
     // beta: muted until the channel moves to the signed artifact.
     const lit = (id: string, off: string, on: string) =>
-      s.kf(id, [[0, off], [82.5, off], [83, on], [RESET, on], [98, off], [100, off]], false);
+      s.kf(
+        id,
+        [
+          [0, off],
+          [82.5, off],
+          [83, on],
+          [RESET, on],
+          [98, off],
+          [100, off],
+        ],
+        false,
+      );
     const betaR = lit('betar', 'fill:var(--fd-soft)', 'fill:var(--fd-ok)');
     const betaT = lit('betat', 'fill:var(--fd-muted)', 'fill:var(--fd-ink)');
     put(
@@ -706,7 +909,9 @@ export function diagram() {
   const q = draw(square, shared);
   const t = draw(tall, shared);
   const c = new Sheet('c', shared);
-  STEPS.forEach(([a, b], i) => c.show(`c-${i + 1}`, a, b, 0.45));
+  STEPS.forEach(([a, b], i) => {
+    c.show(`c-${i + 1}`, a, b, 0.45);
+  });
   const still =
     `@media (prefers-reduced-motion:reduce){.fd-svg *{animation-play-state:paused!important;` +
     `animation-delay:${(-(STILL / 100) * T).toFixed(2)}s!important}` +

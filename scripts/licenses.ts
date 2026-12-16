@@ -22,9 +22,7 @@ export type Package = { name: string; version: string; license: string | null };
 export type Failure = { pkg: string; license: string | null; why: string };
 
 // An SPDX licence expression, as package.json's `license` holds it.
-type Expr =
-  | { op: 'id'; id: string }
-  | { op: 'and' | 'or'; left: Expr; right: Expr };
+type Expr = { op: 'id'; id: string } | { op: 'and' | 'or'; left: Expr; right: Expr };
 
 // Parses an SPDX expression: identifiers joined by AND and OR, AND binding
 // tighter, with parentheses. `<id> WITH <exception>` reads as <id>, since an
@@ -184,11 +182,15 @@ if (import.meta.main) {
   policy.exceptions ??= [];
   const { packages, failures, unused } = check(root, policy);
   for (const name of unused) {
-    console.warn(`licenses: the exception for ${name} allows no installed package a licence; remove it if no host needs it`);
+    console.warn(
+      `licenses: the exception for ${name} allows no installed package a licence; remove it if no host needs it`,
+    );
   }
   if (failures.length > 0) {
     for (const f of failures) console.error(`licenses: ${f.pkg} (${f.license ?? 'no licence'}) ${f.why}`);
-    console.error(`licenses: ${failures.length} of ${packages} packages would bind the theme's licence, MIT OR Apache-2.0`);
+    console.error(
+      `licenses: ${failures.length} of ${packages} packages would bind the theme's licence, MIT OR Apache-2.0`,
+    );
     process.exit(1);
   }
   console.log(`licenses: each of ${packages} packages leaves the theme free to be MIT OR Apache-2.0`);
