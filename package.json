@@ -12,7 +12,9 @@
     "specs": "OPENSPEC_TELEMETRY=0 OPENSPEC_NO_UPDATE_CHECK=1 openspec validate --specs --strict --no-interactive",
     "changes": "sh scripts/check-changes.sh",
     "test": "bun test ./scripts",
-    "check": "bun run licenses && bun run specs && bun run changes && bun run test && bun run demo:build"
+    "browser": "bun test ./tests/browser",
+    "crate": "cargo test --locked && cargo package --locked --allow-dirty",
+    "check": "bun run licenses && bun run specs && bun run changes && bun run test && bun run crate && bun run demo:build && bun run browser"
   },
   "repository": {
     "type": "git",
@@ -25,6 +27,7 @@
   ],
   "files": [
     "src",
+    "!src/lib.rs",
     "LICENSE-MIT",
     "LICENSE-APACHE",
     "README.md"
@@ -33,6 +36,11 @@
     ".": "./src/index.ts",
     "./family": "./src/family.ts",
     "./tokens.css": "./src/tokens.css",
+    "./fonts.css": "./src/fonts.css",
+    "./acts.json": "./src/acts.json",
+    "./review.js": "./src/review.js",
+    "./acts.css": "./src/acts.css",
+    "./act-tests.js": "./src/act-tests.js",
     "./base.css": "./src/base.css",
     "./starlight.css": "./src/starlight.css",
     "./FamilyBar.astro": "./src/FamilyBar.astro",

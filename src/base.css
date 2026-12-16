@@ -1,7 +1,8 @@
 /* The family's look on a plain Astro site, for one that has none of its own:
    the tokens, the page, headings in the display face, and a column. A site
-   with its own stylesheet imports tokens.css instead. */
+   with its own stylesheet imports tokens.css and fonts.css instead. */
 @import './tokens.css';
+@import './fonts.css';
 
 *,
 *::before,

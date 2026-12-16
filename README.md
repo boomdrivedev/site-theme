@@ -38,9 +38,14 @@ Beside the accent, three tokens show a state, the same on every site:
 | Export | What |
 |---|---|
 | `@agentplot/site-theme` | `family`, `member(id)`, `find(name)`, `hub`, `pairCss()`, and the `Member` types |
-| `@agentplot/site-theme/tokens.css` | the fonts and the `--ap-*` tokens: type, layout, ink and paper in both themes, `--ap-ok`, `--ap-warn` and `--ap-bad`, `--ap-accent`; styles no element |
-| `@agentplot/site-theme/base.css` | the tokens plus a page, headings and a column (`.ap-column`, `.ap-wide`), for a plain site with no stylesheet of its own |
-| `@agentplot/site-theme/starlight.css` | the tokens mapped onto Starlight's colours and type (its caution is `--ap-warn`), room for the bar in its header, and the mark's size |
+| `@agentplot/site-theme/tokens.css` | the `--ap-*` tokens: type, layout, ink and paper in both themes, `--ap-ok`, `--ap-warn` and `--ap-bad`, `--ap-accent`, and the scale of space and text that the acts read; imports nothing and styles no element |
+| `@agentplot/site-theme/fonts.css` | the family's faces, Space Grotesk, IBM Plex Sans and IBM Plex Mono, from `@fontsource`; a site that imports `tokens.css` alone imports this beside it |
+| `@agentplot/site-theme/base.css` | the tokens and the faces plus a page, headings and a column (`.ap-column`, `.ap-wide`), for a plain site with no stylesheet of its own |
+| `@agentplot/site-theme/starlight.css` | the faces, and the tokens mapped onto Starlight's colours and type (its caution is `--ap-warn`), room for the bar in its header, and the mark's size |
+| `@agentplot/site-theme/acts.json` | each act that a review offers, with its label, key, fields and words in each state, the wait's shared lines and the cursor's keys ([The acts](#the-acts)) |
+| `@agentplot/site-theme/acts.css` | the look of each act, drawn from the markup a page writes and the tokens alone; it imports `tokens.css` itself ([The acts](#the-acts)) |
+| `@agentplot/site-theme/review.js` | the keys of a review on a page that a tool draws in HTML, read from `acts.json` ([The acts](#the-acts)) |
+| `@agentplot/site-theme/act-tests.js` | the browser test of each act, which a page's own suite runs against itself ([The acts](#the-acts)) |
 | `@agentplot/site-theme/FamilyBar.astro` | the strip naming the family, the current member marked; it also sets `--ap-accent` from the list |
 | `@agentplot/site-theme/FamilyFooter.astro` | each member with its line, status, site, and its design book where it has one |
 | `@agentplot/site-theme/Family.astro` | the animated diagram; `highlight` names the member drawn in its accent |
@@ -96,7 +101,8 @@ import Family from '@agentplot/site-theme/Family.astro';
 
 ```astro
 ---
-import '@agentplot/site-theme/tokens.css'; // or base.css, with no stylesheet of your own
+import '@agentplot/site-theme/tokens.css'; // or base.css alone, with no stylesheet of your own
+import '@agentplot/site-theme/fonts.css';
 import FamilyBar from '@agentplot/site-theme/FamilyBar.astro';
 import FamilyFooter from '@agentplot/site-theme/FamilyFooter.astro';
 import Family from '@agentplot/site-theme/Family.astro';
@@ -152,6 +158,218 @@ asks for reduced motion gets the drawing stopped at the loop's last step,
 with every station holding what passed through it, and every step lit; a
 button pauses it for anyone else.
 
+## The acts
+
+An act that more than one page of the family offers, such as a note on a
+review or the accept that ends its round, has one design on every page:
+the same words in each of its states, the same keys and the same look.
+The theme holds each act's words and keys, its look and its browser
+test, and every page takes them from here, a site's through the npm
+package.
+
+### Words and keys: `acts.json`
+
+```json
+{
+  "cursor": {
+    "next": { "label": "Next paragraph or item", "key": "ArrowDown", "also": ["j"] }
+  },
+  "acts": {
+    "accept": {
+      "label": "Accept", "key": "y", "signs": true,
+      "waits": { "security-key": "Touch your security key to accept.", "passkey": "Use your passkey to accept." },
+      "fails": { "timeout": ["The signature timed out.", "Try again, then touch your key when it blinks."] }
+    }
+  },
+  "wait": { "left": "{time} left", "cancel": { "label": "Cancel", "key": "Escape" }, "untouched": "This key signs with no touch." }
+}
+```
+
+- `cursor` holds the keys that move a review's one cursor: `previous`,
+  `next`, `into` an item, `out` to the list, and `keys`, which shows every
+  key.
+- `acts` holds each act that a review offers: `note`, `send` (the notes),
+  and the round's three answers, `accept`, `send-back` and `drop`. Each
+  has its `label`, the `key` a page shows for it, the other keys that do
+  the same in `also`, and `signs`, whether a person's key signs it. An
+  act may give its `fields`, each with its `name` and `label` and
+  `optional` where it may be left empty; the note's `save` and `close`;
+  `waits`, the first line of the wait for each kind of key,
+  `security-key` and `passkey`; and `fails`, each cause with its two
+  lines, why and what to do next.
+- `wait` holds the lines that the wait for any key shows beside the
+  act's own: the time left, Cancel, and the line for a key that signs
+  with no touch.
+
+A key is the browser's name for it, `KeyboardEvent.key`, such as `y`,
+`?`, `Enter` or `ArrowDown`; `Mod+Enter` is Command-Return on a Mac and
+Control-Return elsewhere. The words hold three placeholders, which the
+page fills: `{n}`, the paragraph's number; `{key}`, the key's name as
+timber's key store gives it; and `{time}`, the time left, as `1:14`.
+
+### Look: `acts.css`
+
+`acts.css` draws each part of an act from the attributes a page writes, so
+a page writes no class and no style of its own to draw one. It opens with
+`@import './tokens.css';`, so one link to it draws the acts on a site that
+builds the package and on a tool's page that serves the files side by
+side, in both themes. It writes no colour, length or face: each is a
+`--ap-` token (`style-comes-from-one-set-of-tokens`).
+
+| Part | What the page writes |
+|---|---|
+| review | `data-ap-review` around it |
+| list, item | `data-ap-list` around `data-ap-item="<id>"` elements |
+| paragraph | `data-ap-paragraph="<n>"` and `tabindex="-1"` |
+| note | `<form data-ap-note="<n>" hidden>` after its paragraph, with a `<label>` and a `<textarea name="words">`; `data-ap-state` is `saved` or `failed` once the page saves it |
+| answers | `data-ap-answers` around `<button data-ap-act="accept">`, `"send-back"`, `"drop"`; `<button data-ap-act="send">` where the page sends notes |
+| key hint | `<kbd>` in a control, with the act's key |
+| wait | `data-ap-wait` in the answers, with lines `data-ap-line="do"`, `"key"`, `"left"`, `"untouched"`, and on a failure `"why"`, `"next"`, `"program"`; `<button data-ap-cancel>` |
+| refusal | `data-ap-refusal`, with lines `"why"` and `"next"` |
+
+`review.js` writes the rest: `aria-current="true"` on the marked
+paragraph or item, `data-ap-draft` on a paragraph whose closed note holds
+words, and the key sheet, `<dialog data-ap-keys>`. A page that draws the
+acts by a script of its own, as the cloud's React does, writes the same.
+
+```html
+<link rel="stylesheet" href="/theme/acts.css" />
+```
+
+### Keys: `review.js`
+
+`review.js` walks a review by keys on a page that a tool draws in HTML.
+It is an ES module with no dependency and no build step: a tool serves
+it beside `acts.json`, in the same folder, with `acts.json` as
+`application/json`, and the page loads it as it is.
+
+```html
+<script type="module" src="/theme/review.js"></script>
+```
+
+It imports `./acts.json` with the type `json`, so every key it takes is
+the one `acts.json` names, and a key changed there changes here with no
+change to the script. It takes a key only while the focus is outside a
+text field, and none held with Alt, or with Command or Control but
+`Mod+Enter`. The cursor starts on the review's first paragraph; down or
+`j` and up or `k` walk the paragraphs, staying at either end, and the
+marked one carries `aria-current="true"` and is scrolled into view. On a
+page with a list of items, the cursor starts on the first item, where up
+and down walk the items; right or `l` steps into the marked item, onto
+its first paragraph, and left or `h` back out to it.
+
+Enter or `n` opens the note under the marked paragraph, the page's
+`<form data-ap-note>`, with the focus in its box; the note is on the whole
+paragraph, and the script selects no words. In the box, Command-Return
+or Control-Return calls the form's `requestSubmit()`, so the page's own
+handler saves it, by a script or a plain POST, and the cursor and the
+focus go back to the paragraph. Escape closes the box and keeps its words
+on the paragraph as a draft, marked `data-ap-draft`, in the tab's session
+storage under `ap-draft:<path>:<item>:<n>`, through a reload, until the
+page marks the note `data-ap-state="saved"`. The script never reloads,
+redraws or navigates the page.
+
+Outside a text field, `y`, `b` and `d` click the page's control for
+accept, send back and drop, and `Mod+Enter` its control for sending the
+notes, each `data-ap-act="<act>"`; the page's control does the act and
+asks for the touch, and a key whose control the page lacks or hides does
+nothing. While a wait for a key shows, Escape clicks its
+`data-ap-cancel`, and the page ends what it started for the act.
+
+`?` shows the sheet of every key, a `<dialog data-ap-keys>` that the
+script draws in the review: each row of its `<dl>` a `<div>` whose `<dt>`
+holds a `<kbd data-ap-key="<key>">` for each key, as `acts.json` names
+it, and whose `<dd>` holds its label. Escape closes it, and the cursor is
+where it was.
+
+### Browser tests: `act-tests.js`
+
+`act-tests.js` holds the browser test of each act, which every page that
+offers the act runs against itself
+(`what-a-person-does-on-a-page-is-proved-in-a-browser`). Each is an async
+function, `(page, options)`, handed a Playwright page that the suite has
+loaded at a review, and `options.acts`, the `acts.json` of the same copy
+of the package the page takes its words and keys from. It drives the
+page by keys, as a person would, and resolves where the page keeps the
+act's design; where the page departs, it throws an `Error` that names the
+act, the step and what it found. It imports nothing, not even
+Playwright, so a suite of any runner calls it:
+
+```js
+import { chromium } from 'playwright';
+import acts from '@agentplot/site-theme/acts.json' with { type: 'json' };
+import { note } from '@agentplot/site-theme/act-tests.js';
+
+const browser = await chromium.launch();
+const page = await browser.newPage();
+await page.goto('http://localhost:4000/review/42');
+await note(page, { acts }); // opens a note, keeps its draft through a reload, saves it
+await browser.close();
+```
+
+The note's test, `note(page, { acts })`, moves the cursor to the review's
+second paragraph, opens its note with the note's key and checks its
+label and that the focus is in its box, closes it with Escape and finds
+its draft through a reload, then saves it with `Mod+Enter` and finds the
+words submitted and the cursor and the focus back on the paragraph.
+
+The round's answers, `accept`, `sendBack` and `drop`, each take the key
+the page will ask for and how the act ends, by Cancel or by a failure:
+
+```js
+const key = { kind: 'security-key', name: 'YubiKey 5C on your keyring · security key' };
+await accept(page, { acts, key, end: 'cancel' });
+await sendBack(page, { acts, key, end: { fails: 'timeout', program: 'operation timed out' } });
+```
+
+Each finds the act's control with its label and its `<kbd>`, presses its
+key, and finds the wait in the answers with its lines in order: what to
+do for the key's `kind`, the key's `name`, "This key signs with no touch."
+where the key has `touch: false`, and the time left beside Cancel. Ended
+by Cancel, it presses Escape and finds the wait gone and the page's other
+forms as they were; ended by a failure, it finds why, what to do next
+and the program's own words, in that order.
+
+`send(page, { acts })` presses `Mod+Enter` outside a text field and finds
+the page's control for sending the notes activated. `cursor(page,
+{ acts })` walks the paragraphs, or the items and into one where the page
+has a list, by each of the cursor's keys, staying at either end, then
+opens the key sheet, finds each key with its label, and closes it with
+the cursor where it was. `tests` gives each test by its act's name in
+`acts.json`, and the cursor's, so a suite can run every one.
+
+### In a tool: the crate `site-theme`
+
+A tool that draws its own page in HTML, as boom page, Rollway's page and
+timber's status page do, takes the same files from the Rust crate
+`site-theme`, at the repository's root. It gives `TOKENS_CSS`,
+`ACTS_CSS`, `ACTS_JSON`, `REVIEW_JS` and `ACT_TESTS_JS`, each the bytes of
+its file under `src/`, and `FILES`, each file's name with its text. The
+tool serves `FILES` side by side under one folder of its page, each by
+its name and its type (`text/css`, `application/json`,
+`text/javascript`), since `acts.css` imports `./tokens.css` and
+`review.js` imports `./acts.json`:
+
+```rust
+// GET /theme/<name>
+fn theme(name: &str) -> Option<(&'static str, &'static str)> {
+    let (_, text) = site_theme::FILES.iter().find(|(file, _)| *file == name)?;
+    let kind = match name.rsplit_once('.')?.1 {
+        "css" => "text/css; charset=utf-8",
+        "json" => "application/json",
+        "js" => "text/javascript; charset=utf-8",
+        _ => return None,
+    };
+    Some((kind, text))
+}
+```
+
+The crate holds no faces: `fonts.css` imports npm packages, which only a
+bundler resolves. A tool's page draws in the tokens' fallback faces,
+`system-ui` and `ui-monospace`, or the family's own where the host has
+them installed. A tool writes `ACT_TESTS_JS` beside its own browser test
+and calls each act's test from it.
+
 ## Installing
 
 A site takes the theme from GitHub at a tag:
@@ -166,17 +384,27 @@ files into the site, so an edit shows at once and a new file needs
 `bun install` again. Tag the theme and return the site to the tag before
 it lands.
 
+A tool takes the crate from Git at the same tag:
+
+```toml
+[dependencies]
+site-theme = { git = "https://github.com/agentplot/site-theme", tag = "v0.1.0" }
+```
+
 The package ships its source: `.astro`, `.ts` and `.css` that the site's
-Astro compiles. It needs `astro` 7.2 or later, and `@astrojs/starlight` 0.42
+Astro compiles, and the acts' `.css`, `.json` and `.js`, which a site's
+bundler takes as they are. It needs `astro` 7.2 or later, and `@astrojs/starlight` 0.42
 or later for the Starlight parts.
 
 ## Working on it
 
 ```sh
-devenv shell             # bun, Playwright's Chromium and OpenSpec, from devenv.nix
+devenv shell             # bun, Playwright's Chromium, OpenSpec and Rust, from devenv.nix
 bun run demo             # http://localhost:4321/site-theme/
 shots [dir]              # build the demo and screenshot it into dir
-bun run check            # the gate: each dependency's licence, the specs and open changes, the checks' cases, the demo's build
+bun run crate            # the crate's tests, then the crate packed as Cargo packs it
+bun run browser          # the browser check: the reference review and the built demo, in Chromium
+bun run check            # the gate: each dependency's licence, the specs and open changes, the checks' cases, the crate, the demo's build, the browser check
 ```
 
 A change to the theme is OpenSpec's: `openspec/specs` holds what the

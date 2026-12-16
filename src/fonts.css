@@ -1,0 +1,14 @@
+/* The family's faces, from @fontsource: Space Grotesk for display, IBM Plex
+   Sans for text and IBM Plex Mono for code. Their imports name npm
+   packages, which a site's bundler resolves; tokens.css names the faces and
+   their fallbacks, so a page that cannot take this file, as a tool's page
+   served from the crate cannot, draws in the fallbacks. base.css,
+   starlight.css and the components import it beside tokens.css; a site
+   that imports tokens.css alone imports this too. */
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/400-italic.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';

@@ -1,0 +1,199 @@
+<!doctype html>
+<!--
+  The reference review: a page drawn as a tool draws its own, with the
+  markup of the README's table, the look of acts.css alone and the keys of
+  review.js, each served beside acts.json under theme/ as a tool serves
+  them from the crate. Its own script stands for the tool: it draws the
+  review with the words of acts.json, saves a note in place, and on an
+  answer shows the wait for a key, counts down, cancels, or fails.
+
+  The query draws the variants that the browser check opens:
+    list                   the reference list of two items
+    theme=light            the light theme; dark otherwise
+    key=passkey            the kind of key the tool asks for; security-key otherwise
+    name=<words>           the key's name; a security key on a keyring otherwise
+    touch=no               a key that signs with no touch
+    fails=<cause>          an answer fails with timeout or no-key, a note with
+                           not-saved, the send with not-sent
+    program=<words>        the program's own words for the failure
+    departs=label          a note labelled "Comment on ¶{n}"
+    departs=key-name       a wait with no key's name
+    departs=answers        no answer controls
+  It keeps what it did in window.toolLog, which the browser check reads.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The reference review</title>
+    <link rel="stylesheet" href="theme/acts.css" />
+    <script type="module">
+      import acts from './theme/acts.json' with { type: 'json' };
+
+      const query = new URLSearchParams(location.search);
+      const departs = query.get('departs');
+      const log = (window.toolLog = []);
+      document.documentElement.dataset.theme = query.get('theme') ?? 'dark';
+
+      const fill = (words, values) => words.replace(/\{(\w+)\}/g, (all, name) => values[name] ?? all);
+      const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+      const keyNames = { Enter: '↵', Escape: 'esc', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' };
+      const keyName = (key) =>
+        key.startsWith('Mod+') ? (mac ? '⌘' : 'ctrl ') + keyName(key.slice(4)) : (keyNames[key] ?? key);
+
+      function el(tag, attributes = {}, ...children) {
+        const node = document.createElement(tag);
+        for (const [name, value] of Object.entries(attributes)) {
+          if (value === true) node.setAttribute(name, '');
+          else if (value !== false && value != null) node.setAttribute(name, value);
+        }
+        node.append(...children);
+        return node;
+      }
+      const kbd = (key) => el('kbd', {}, keyName(key));
+      const line = (name, words) => el('p', { 'data-ap-line': name }, words);
+
+      // The review's text: one design's paragraphs, or a list of two items.
+      const review = [
+        'Each act that more than one page offers has one design: the same look, the same words in each of its states, and the same keys on every page that offers it.',
+        'A person walks the review by keys alone. One cursor marks a paragraph at a time, and a note is on the whole paragraph it marks, never on words chosen inside it.',
+        'Nothing a person types is lost. A note closed before it is saved stays on its paragraph as a draft, through a reload of the page, until it is saved.',
+      ];
+      const items = [
+        { id: 'tokens', title: 'One set of tokens', text: ['Every colour, length and face is a token.', 'A page writes none of its own.'] },
+        { id: 'keys', title: 'One cursor', text: ['The cursor walks the items, then the paragraphs of one.', 'Left steps back out to the list.', 'Right steps into an item again.'] },
+      ];
+
+      // A paragraph and its note, closed, labelled from acts.json.
+      function paragraph(text, n, item) {
+        const id = `ap-note-${item ? item + '-' : ''}${n}`;
+        const label =
+          departs === 'label' ? fill('Comment on ¶{n}', { n }) : fill(acts.acts.note.fields[0].label, { n });
+        const form = el(
+          'form',
+          { 'data-ap-note': n, hidden: true, method: 'post' },
+          el('label', { for: id }, label),
+          el('textarea', { id, name: acts.acts.note.fields[0].name, rows: 3 }),
+          el('button', { type: 'submit' }, acts.acts.note.save.label, ' ', kbd(acts.acts.note.save.key)),
+        );
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+          save(form, item, n);
+        });
+        return [el('p', { 'data-ap-paragraph': n, tabindex: -1 }, text), form];
+      }
+
+      // Saves a note in place, as a tool's handler does, once the request
+      // has answered.
+      function save(form, item, n) {
+        const words = new FormData(form).get(acts.acts.note.fields[0].name);
+        log.push(`note ${item ? item + ' ' : ''}¶${n}: ${words}`);
+        setTimeout(() => {
+          form.nextElementSibling?.matches('[data-ap-refusal]') && form.nextElementSibling.remove();
+          if (query.get('fails') === 'not-saved') {
+            form.dataset.apState = 'failed';
+            form.after(refusal(acts.acts.note.fails['not-saved']));
+          } else {
+            form.dataset.apState = 'saved';
+          }
+        }, 50);
+      }
+
+      const refusal = ([why, next]) => el('div', { 'data-ap-refusal': true, role: 'alert' }, line('why', why), line('next', next));
+
+      // The answers: the send of the notes, and the round's three answers,
+      // each by its label and key from acts.json.
+      function answers() {
+        const box = el('div', { 'data-ap-answers': true });
+        for (const name of ['send', 'accept', 'send-back', 'drop']) {
+          const act = acts.acts[name];
+          const button = el('button', { type: 'button', 'data-ap-act': name }, act.label, ' ', kbd(act.key));
+          button.addEventListener('click', () => (name === 'send' ? send(box) : answer(box, name)));
+          box.append(button);
+        }
+        return box;
+      }
+
+      function send(box) {
+        log.push('send');
+        box.querySelector('[data-ap-refusal]')?.remove();
+        if (query.get('fails') === 'not-sent') box.append(refusal(acts.acts.send.fails['not-sent']));
+      }
+
+      // The wait for the key that signs an answer: what to do, the key's
+      // name, the time left with Cancel; then the end, by Cancel or by a
+      // failure. Each timer it starts, it stops at the end.
+      function answer(box, name) {
+        log.push(name);
+        const act = acts.acts[name];
+        const kind = query.get('key') ?? 'security-key';
+        const held = query.get('name') ?? 'YubiKey 5C on your keyring · security key';
+        const cause = query.get('fails');
+        const buttons = [...box.querySelectorAll('[data-ap-act]')];
+        for (const button of buttons) button.hidden = true;
+
+        let left = 90;
+        const time = () => `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+        const leftLine = line('left', fill(acts.wait.left, { time: time() }));
+        const cancel = el('button', { type: 'button', 'data-ap-cancel': true }, acts.wait.cancel.label, ' ', kbd(acts.wait.cancel.key));
+        const wait = el(
+          'div',
+          { 'data-ap-wait': true, role: 'status' },
+          line('do', act.waits[kind]),
+          ...(departs === 'key-name' ? [] : [line('key', held)]),
+          ...(query.get('touch') === 'no' ? [line('untouched', acts.wait.untouched)] : []),
+          leftLine,
+          cancel,
+        );
+        box.append(wait);
+
+        const fail = (cause) => {
+          stop();
+          const [why, next] = act.fails[cause];
+          const program = query.get('program') ?? { timeout: 'operation timed out', 'no-key': 'no authenticator found' }[cause];
+          wait.dataset.apState = 'failed';
+          wait.replaceChildren(line('why', fill(why, { key: held })), line('next', next), line('program', program), cancel);
+        };
+        const ticks = setInterval(() => {
+          left -= 1;
+          leftLine.textContent = fill(acts.wait.left, { time: time() });
+          if (left === 0) fail('timeout');
+        }, 1000);
+        const failing = cause in act.fails ? setTimeout(() => fail(cause), Number(query.get('after') ?? 1500)) : undefined;
+        const stop = () => {
+          clearInterval(ticks);
+          clearTimeout(failing);
+        };
+        cancel.addEventListener('click', () => {
+          log.push('cancel');
+          stop();
+          wait.remove();
+          for (const button of buttons) button.hidden = false;
+        });
+      }
+
+      const main = el('main', { 'data-ap-review': true });
+      if (query.has('list')) {
+        main.append(el('h1', {}, 'The reference list'));
+        const list = el('ol', { 'data-ap-list': true });
+        for (const item of items) {
+          list.append(
+            el(
+              'li',
+              { 'data-ap-item': item.id },
+              el('h2', {}, item.title),
+              ...item.text.flatMap((text, i) => paragraph(text, i + 1, item.id)),
+            ),
+          );
+        }
+        main.append(list);
+      } else {
+        main.append(el('h1', {}, 'The reference review'), ...review.flatMap((text, i) => paragraph(text, i + 1)));
+        if (departs !== 'answers') main.append(answers());
+      }
+      document.body.append(main);
+    </script>
+    <script type="module" src="theme/review.js"></script>
+  </head>
+  <body></body>
+</html>

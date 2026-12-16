@@ -6,3 +6,4 @@ dist/
 devenv.local.nix
 .DS_Store
 demo/shots/
+target/

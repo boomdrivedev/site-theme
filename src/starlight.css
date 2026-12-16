@@ -2,6 +2,7 @@
    the tokens mapped onto Starlight's colours and type, room for the family
    bar above Starlight's header, and the display face on headings. */
 @import './tokens.css';
+@import './fonts.css';
 
 :root {
   --sl-font: var(--ap-font-sans);
