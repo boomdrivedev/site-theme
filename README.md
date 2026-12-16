@@ -223,14 +223,21 @@ side, in both themes. It writes no colour, length or face: each is a
 | paragraph | `data-ap-paragraph="<n>"` and `tabindex="-1"` |
 | note | `<form data-ap-note="<n>" hidden>` after its paragraph, with a `<label>` and a `<textarea name="words">`; `data-ap-state` is `saved` or `failed` once the page saves it |
 | answers | `data-ap-answers` around `<button data-ap-act="accept">`, `"send-back"`, `"drop"`; `<button data-ap-act="send">` where the page sends notes, its `data-ap-state` `sent` or `failed` once the page sends them |
-| key hint | `<kbd>` in a control, with the act's key |
+| key hint | `<kbd>` in a control, with the act's key; hidden at rest, and shown on the control's corner while ⌘ or Ctrl is held |
 | wait | `data-ap-wait` in the answers, with lines `data-ap-line="do"`, `"key"`, `"left"`, `"untouched"`, and on a failure `"why"`, `"next"`, `"program"`; `<button data-ap-cancel>` |
 | refusal | `data-ap-refusal`, with lines `"why"` and `"next"` |
 
 `review.js` writes the rest: `aria-current="true"` on the marked
 paragraph or item, `data-ap-draft` on a paragraph whose closed note holds
-words, and the key sheet, `<dialog data-ap-keys>`. A page that draws the
+words, each control's tooltip, `data-ap-mod` on `<html>` while ⌘ or Ctrl
+is held, and the key sheet, `<dialog data-ap-keys>`. A page that draws the
 acts by a script of its own, as the cloud's React does, writes the same.
+
+A control carries its words alone at rest. Its key is found in three
+places (`every-move-has-a-key-shown-on-its-control`): its tooltip names
+it, the key sheet lists it, and while the person holds ⌘ or Ctrl the
+control shows its `<kbd>` as a badge across its top end corner, over the
+control, so no control moves. The sheet shows its keys at all times.
 
 ```html
 <link rel="stylesheet" href="/theme/acts.css" />
@@ -285,6 +292,16 @@ holds a `<kbd data-ap-key="<key>">` for each key, as `acts.json` names
 it, and whose `<dd>` holds its label. Escape closes it, and the cursor is
 where it was.
 
+Each control of an act, `data-ap-act`, `data-ap-cancel` and a note's
+submit button, takes the tooltip `<label> · <key>`, as "Accept · y" or
+"Cancel · esc": its label from `acts.json`, and its key as its `<kbd>`
+names it, or as the sheet does where it holds none. The script writes it
+as a `title` on each control in the review, those the page draws later
+too, and keeps a `title` that the page writes itself. While the person
+holds ⌘ or Ctrl, in a text field or outside one, the script marks
+`<html>` with `data-ap-mod`, and `acts.css` shows each control's key; it
+removes the mark once they let go, or once the page loses the focus.
+
 ### Browser tests: `act-tests.js`
 
 `act-tests.js` holds the browser test of each act, which every page that
@@ -310,11 +327,18 @@ await note(page, { acts }); // opens a note, keeps its draft through a reload, s
 await browser.close();
 ```
 
-The note's test, `note(page, { acts })`, moves the cursor to the review's
-second paragraph, opens its note with the note's key and checks its
-label and that the focus is in its box, closes it with Escape and finds
-its draft through a reload, then saves it with `Mod+Enter` and finds the
-words submitted and the cursor and the focus back on the paragraph.
+Each test finds the key of each control it meets where a person finds
+it: the control's tooltip reads its label and its key, as "Accept · y",
+the key as its `<kbd>` names it; the `<kbd>` shows only while it holds
+Control, or Command on a Mac; and the key sheet, which it opens with `?`
+and closes with Escape, lists the key with its label.
+
+The note's test, `note(page, { acts })`, finds the note's keys on the
+sheet, moves the cursor to the review's second paragraph, opens its note
+with the note's key and checks its label, that the focus is in its box,
+and its save's key, closes it with Escape and finds its draft through a
+reload, then saves it with `Mod+Enter` and finds the words submitted and
+the cursor and the focus back on the paragraph.
 
 The round's answers, `accept`, `sendBack` and `drop`, each take the key
 the page will ask for and how the act ends, by Cancel or by a failure:
@@ -325,16 +349,18 @@ await accept(page, { acts, key, end: 'cancel' });
 await sendBack(page, { acts, key, end: { fails: 'timeout', program: 'operation timed out' } });
 ```
 
-Each finds the act's control with its label and its `<kbd>`, presses its
-key, and finds the wait in the answers with its lines in order: what to
-do for the key's `kind`, the key's `name`, "This key signs with no touch."
-where the key has `touch: false`, and the time left beside Cancel. Ended
+Each finds the act's control with its label and its key, and its key
+and Cancel's on the sheet, presses its key, and finds the wait in the
+answers with its lines in order: what to do for the key's `kind`, the
+key's `name`, "This key signs with no touch." where the key has
+`touch: false`, and the time left beside Cancel, with Cancel's key. Ended
 by Cancel, it presses Escape and finds the wait gone and the page's other
 forms as they were; ended by a failure, it finds why, what to do next
 and the program's own words, in that order.
 
-`send(page, { acts })` presses `Mod+Enter` outside a text field and finds
-the page's control for sending the notes activated. `cursor(page,
+`send(page, { acts })` finds its control's key and its row on the sheet,
+presses `Mod+Enter` outside a text field and finds the page's control for
+sending the notes activated. `cursor(page,
 { acts })` walks the paragraphs, or the items and into one where the page
 has a list, by each of the cursor's keys, staying at either end, then
 opens the key sheet, finds each key with its label, and closes it with

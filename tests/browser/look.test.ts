@@ -76,10 +76,43 @@ describe('act look', () => {
     expect(cancel.top).toBeLessThan(left.bottom);
     expect(cancel.bottom).toBeGreaterThan(left.top);
     expect(await page.locator('[data-ap-wait] [data-ap-cancel]').textContent()).toBe('Cancel esc');
-    expect(await page.locator('[data-ap-wait] [data-ap-cancel] kbd').textContent()).toBe('esc');
+    const esc = page.locator('[data-ap-wait] [data-ap-cancel] kbd');
+    expect(await esc.textContent()).toBe('esc');
+    expect(await esc.isVisible()).toBe(false);
+    await page.keyboard.down('Control');
+    expect(await esc.isVisible()).toBe(true);
+    await page.keyboard.up('Control');
     for (const act of ['send', 'accept', 'send-back', 'drop']) {
       expect(await page.locator(`[data-ap-act="${act}"]`).isVisible()).toBe(false);
     }
+  });
+
+  test("a control's key at rest and while ⌘ or Ctrl is held", async () => {
+    const page = await browser.open('/review.html');
+    await page.keyboard.press('Enter');
+    const controls = ['send', 'accept', 'send-back', 'drop']
+      .map((act) => `[data-ap-act="${act}"]`)
+      .concat('form[data-ap-note="1"] button');
+    const before = await Promise.all(controls.map((control) => box(page, control)));
+    for (const control of controls) expect(await style(page, `${control} kbd`, 'display')).toBe('none');
+    await page.keyboard.down('Control');
+    for (const [i, control] of controls.entries()) {
+      const at = await box(page, control);
+      expect(at).toEqual(before[i]);
+      expect(await style(page, `${control} kbd`, 'display')).not.toBe('none');
+      const key = await box(page, `${control} kbd`);
+      expect(key.top).toBeLessThan(at.top);
+      expect(key.bottom).toBeGreaterThan(at.top);
+      expect(key.right).toBeGreaterThan(at.right);
+      expect(key.left).toBeLessThan(at.right);
+    }
+    await page.keyboard.up('Control');
+    for (const control of controls) expect(await style(page, `${control} kbd`, 'display')).toBe('none');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('?');
+    const sheet = page.locator('dialog[data-ap-keys] kbd');
+    expect(await sheet.count()).toBeGreaterThan(0);
+    for (const kbd of await sheet.all()) expect(await kbd.isVisible()).toBe(true);
   });
 
   test('a failed accept', async () => {

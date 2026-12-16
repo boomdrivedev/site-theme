@@ -89,6 +89,42 @@ describe('act tests: answers', () => {
   });
 });
 
+describe('act tests: where a key is found', () => {
+  const yubikey = { kind: 'security-key', name: 'YubiKey 5C on your keyring · security key' } as const;
+
+  test('a tooltip that departs', async () => {
+    const page = await browser.open('/review.html?departs=tooltip');
+    const message = await thrown(actTests.accept(page, { acts, key: yubikey, end: 'cancel' }));
+    expect(message).toBeString();
+    for (const part of ['accept', 'the key of its control', 'Accept (y)', 'Accept · y'])
+      expect(message).toContain(part);
+    expect(message).toMatchInlineSnapshot(
+      `"accept: the key of its control: its tooltip reads "Accept (y)", where it should read "Accept · y""`,
+    );
+  });
+
+  test('a key that shows at rest', async () => {
+    const page = await browser.open('/review.html?departs=key-at-rest');
+    const message = await thrown(actTests.drop(page, { acts, key: yubikey, end: 'cancel' }));
+    expect(message).toBeString();
+    for (const part of ['drop', 'the key of its control', '"d"', 'at rest']) expect(message).toContain(part);
+    expect(message).toMatchInlineSnapshot(
+      `"drop: the key of its control: its key "d" shows at rest, with no ⌘ or Ctrl held"`,
+    );
+  });
+
+  test('a key that never shows', async () => {
+    const page = await browser.open('/review.html?departs=key-never');
+    const message = await thrown(actTests.sendBack(page, { acts, key: yubikey, end: 'cancel', timeout: 500 }));
+    expect(message).toBeString();
+    for (const part of ['send-back', 'the key of its control', '"b"', 'held']) expect(message).toContain(part);
+    expect(message).toMatchInlineSnapshot(
+      `"send-back: the key of its control: its key "b" does not show while ⌘ or Ctrl is held"`,
+    );
+    expect(await page.evaluate(() => document.documentElement.hasAttribute('data-ap-mod'))).toBe(false);
+  });
+});
+
 describe('act tests: send and cursor', () => {
   test('the send and the cursor on the reference review', async () => {
     const page = await browser.open('/review.html');

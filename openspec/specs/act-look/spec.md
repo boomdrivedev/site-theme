@@ -36,12 +36,25 @@ person's words.
 #### Scenario: A waiting accept
 
 - **WHEN** the reference review's accept waits on a security key
-- **THEN** its place shows, top to bottom, "Touch your security key to accept.", the key's name, and the time left beside Cancel and "esc"
+- **THEN** its place shows, top to bottom, "Touch your security key to accept.", the key's name, and the time left beside Cancel, whose "esc" shows while Control is held
 
 #### Scenario: A failed accept
 
 - **WHEN** the reference review's accept fails with `timeout`
 - **THEN** its place shows "The signature timed out.", then "Try again, then touch your key when it blinks.", then the program's words in the monospace face at a smaller size
+
+### Requirement: A control's key shows only while ⌘ or Ctrl is held
+
+`acts.css` SHALL hide the `<kbd>` of each control of an act, each
+answer, the send, a note's save and a wait's Cancel, while the page's
+root has no `data-ap-mod`, and SHALL show it while the root has it, as a
+badge on the control's corner that moves no control. The key sheet SHALL
+show its keys at all times (`every-move-has-a-key-shown-on-its-control`).
+
+#### Scenario: A control's key at rest and while ⌘ or Ctrl is held
+
+- **WHEN** a note is open on the reference review, and the person holds Control, then lets it go, then opens the key sheet
+- **THEN** no control shows its key at first; while Control is held each shows it across its top end corner, and no control has moved; once it is let go none shows it; and the sheet shows each of its keys
 
 ### Requirement: acts.css reads only the family's tokens
 

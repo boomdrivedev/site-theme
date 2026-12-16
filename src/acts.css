@@ -93,6 +93,7 @@
 [data-ap-act]:not([hidden]),
 [data-ap-cancel]:not([hidden]),
 [data-ap-note] button:not([hidden]) {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--ap-space-2);
@@ -120,7 +121,8 @@
 [data-ap-act='accept']:hover {
   border-color: var(--ap-fg);
 }
-:is([data-ap-review], [data-ap-keys]) kbd {
+:is([data-ap-review], [data-ap-keys]) kbd,
+:is([data-ap-act], [data-ap-cancel], [data-ap-note] button) kbd {
   padding-inline: var(--ap-space-1);
   font-family: var(--ap-font-mono);
   font-size: var(--ap-text-xs);
@@ -129,10 +131,23 @@
   border: var(--ap-hairline) solid var(--ap-line);
   border-radius: var(--ap-radius-sm);
 }
-[data-ap-act='accept'] kbd {
-  color: inherit;
-  background: transparent;
-  border-color: currentColor;
+
+/* A control's key: at rest the control carries its words alone, and its
+   tooltip names the key. While the person holds ⌘ or Ctrl, review.js
+   marks the page's root data-ap-mod, and each control shows its key as a
+   badge on its corner, over the control, so nothing moves
+   (every-move-has-a-key-shown-on-its-control). The key sheet shows its
+   keys at all times. */
+:is([data-ap-act], [data-ap-cancel], [data-ap-note] button) kbd {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--ap-space-2));
+  inset-inline-end: calc(-1 * var(--ap-space-1));
+  line-height: 1.6;
+  white-space: nowrap;
+  color: var(--ap-fg);
+}
+:root:not([data-ap-mod]) :is([data-ap-act], [data-ap-cancel], [data-ap-note] button) kbd {
+  display: none;
 }
 
 /* The round's answers, below the review. */

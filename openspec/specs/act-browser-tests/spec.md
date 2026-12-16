@@ -66,6 +66,34 @@ prove the act's key starts the wait, the wait's lines, and the end.
 - **WHEN** the send back's test runs against the reference review with a passkey, ending in the failure `timeout` with the program's words "operation timed out"
 - **THEN** it resolves, having seen "The signature timed out.", the next step, and "operation timed out" under them
 
+### Requirement: Each act's test finds each key where a person finds it
+
+The tests of `note`, `send`, `accept`, `send-back` and `drop` SHALL
+prove, for each control that they meet, the act's control, a wait's
+Cancel and a note's save, that its tooltip reads its label and its key,
+as "Accept · y", that its `<kbd>` shows only while ⌘ or Ctrl is held,
+and that the key sheet lists its key with its label.
+
+#### Scenario: Each key on the reference review
+
+- **WHEN** the note's, the send's and each answer's test run against the reference review
+- **THEN** each resolves, having found each key it met in its control's tooltip, on the sheet, and on its control only while Control or Meta is held
+
+#### Scenario: A tooltip that departs
+
+- **WHEN** the accept's test runs against the reference review drawn with the accept's tooltip "Accept (y)"
+- **THEN** it throws, naming `accept`, the key of its control, "Accept (y)" and "Accept · y"
+
+#### Scenario: A key shown at rest
+
+- **WHEN** the drop's test runs against the reference review whose answers show their key with no ⌘ or Ctrl held
+- **THEN** it throws, naming `drop`, the key of its control, and that "d" shows at rest
+
+#### Scenario: A key that never shows
+
+- **WHEN** the send back's test runs against the reference review whose answers never show their key
+- **THEN** it throws, naming `send-back`, the key of its control, and that "b" does not show while ⌘ or Ctrl is held, and the page's root is left with no `data-ap-mod`
+
 ### Requirement: The send's and the cursor's tests
 
 The send's test SHALL prove that `Mod+Enter` outside a text field

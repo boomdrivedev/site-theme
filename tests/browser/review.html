@@ -20,6 +20,9 @@
     departs=label          a note labelled "Comment on ¶{n}"
     departs=key-name       a wait with no key's name
     departs=answers        no answer controls
+    departs=tooltip        answers whose tooltip is the page's own, "Accept (y)"
+    departs=key-at-rest    answers whose key shows with no ⌘ or Ctrl held
+    departs=key-never      answers whose key never shows
   It keeps what it did in window.toolLog, which the browser check reads.
 -->
 <html lang="en">
@@ -54,6 +57,10 @@
       }
       const kbd = (key) => el('kbd', {}, keyName(key));
       const line = (name, words) => el('p', { 'data-ap-line': name }, words);
+
+      // A page whose own style shows its answers' keys at rest, or never.
+      const own = { 'key-at-rest': 'inline', 'key-never': 'none' }[departs];
+      if (own) document.head.append(el('style', {}, `[data-ap-act] kbd { display: ${own} !important; }`));
 
       // The review's text: one design's paragraphs, or a list of two items.
       const review = [
@@ -109,7 +116,8 @@
         const box = el('div', { 'data-ap-answers': true });
         for (const name of ['send', 'accept', 'send-back', 'drop']) {
           const act = acts.acts[name];
-          const button = el('button', { type: 'button', 'data-ap-act': name }, act.label, ' ', kbd(act.key));
+          const title = departs === 'tooltip' ? `${act.label} (${act.key})` : null;
+          const button = el('button', { type: 'button', 'data-ap-act': name, title }, act.label, ' ', kbd(act.key));
           button.addEventListener('click', () => (name === 'send' ? send(box, button) : answer(box, name)));
           box.append(button);
         }

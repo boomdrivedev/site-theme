@@ -121,11 +121,108 @@ async function walkTo(page, acts, at) {
   for (let i = 0; i < at.place; i += 1) await press(page, acts.cursor.next.key);
 }
 
+// The first control that shows for a selector, as the page shows its key:
+// its tooltip, its <kbd>'s words, and whether the <kbd> shows.
+const keyOf = (page, selector) =>
+  page.evaluate((selector) => {
+    const control = [...document.querySelectorAll(selector)].find((c) => c.checkVisibility());
+    if (!control) return null;
+    const kbd = control.querySelector('kbd');
+    return {
+      tooltip: control.getAttribute('title'),
+      key: kbd?.textContent.trim() ?? null,
+      shown: Boolean(kbd?.checkVisibility()),
+    };
+  }, selector);
+
+// Whether the key of the first control that shows for a selector shows.
+const keyShows = (selector) =>
+  [...document.querySelectorAll(selector)]
+    .find((c) => c.checkVisibility())
+    ?.querySelector('kbd')
+    ?.checkVisibility() === true;
+const keyHidden = (selector) =>
+  [...document.querySelectorAll(selector)]
+    .find((c) => c.checkVisibility())
+    ?.querySelector('kbd')
+    ?.checkVisibility() === false;
+
+// Checks a control's key where the person finds it on the control: its
+// tooltip reads its label and its key, as "Accept · y", the key as its
+// <kbd> names it, and the <kbd> shows only while ⌘ or Ctrl is held
+// (every-move-has-a-key-shown-on-its-control).
+async function keyOnControl(page, act, step, selector, label, timeout) {
+  const rest = await keyOf(page, selector);
+  if (!rest) departs(act, step, `no ${label} shows`);
+  if (rest.key === null) departs(act, step, `its ${label} holds no <kbd> with its key`);
+  const tooltip = `${label} · ${rest.key}`;
+  if (rest.tooltip !== tooltip) {
+    const read = rest.tooltip === null ? 'it has no tooltip' : `its tooltip reads "${rest.tooltip}"`;
+    departs(act, step, `${read}, where it should read "${tooltip}"`);
+  }
+  if (rest.shown) departs(act, step, `its key "${rest.key}" shows at rest, with no ⌘ or Ctrl held`);
+  await page.keyboard.down('ControlOrMeta');
+  try {
+    await waitFor(
+      page,
+      act,
+      step,
+      keyShows,
+      async () => `its key "${rest.key}" does not show while ⌘ or Ctrl is held`,
+      timeout,
+      selector,
+    );
+  } finally {
+    await page.keyboard.up('ControlOrMeta');
+  }
+  await waitFor(
+    page,
+    act,
+    step,
+    keyHidden,
+    async () => `its key "${rest.key}" still shows once ⌘ or Ctrl is let go`,
+    timeout,
+    selector,
+  );
+}
+
+// Checks that the key sheet lists each entry's keys with its label: the
+// cursor's keys key opens it, and Escape closes it with the cursor where
+// it was.
+async function keyOnSheet(page, acts, act, entries) {
+  const step = `finding its key on the sheet with ${acts.cursor.keys.key}`;
+  const before = await markedNow(page);
+  await press(page, acts.cursor.keys.key);
+  const sheet = await sheetNow(page);
+  if (!sheet.open) departs(act, step, 'no <dialog data-ap-keys> opened');
+  for (const { key, also = [], label } of entries) {
+    const rows = sheet.rows.filter((r) => r.keys.includes(key));
+    if (!rows.length) departs(act, step, `the sheet shows no row for ${key}`);
+    const row = rows.find((r) => r.label === label);
+    if (!row) {
+      const read = rows.map((r) => `"${r.label}"`).join(' and ');
+      departs(act, step, `the row of ${key} reads ${read}, where acts.json gives "${label}"`);
+    }
+    for (const other of also) {
+      if (!row.keys.includes(other)) departs(act, step, `the row of ${key} shows no ${other}`);
+    }
+  }
+  await press(page, acts.wait.cancel.key);
+  if ((await sheetNow(page)).open) departs(act, step, `the sheet is still open after ${acts.wait.cancel.key}`);
+  const after = await markedNow(page);
+  if (JSON.stringify(after) !== JSON.stringify(before)) departs(act, step, `${named(after)} once the sheet closed`);
+}
+
+// The note's save in the note that shows.
+const saveOf = '[data-ap-note] button:not([type="button"], [type="reset"])';
+
 /**
- * The note: the note's key opens the note under the marked paragraph, with
- * its label and the focus in its box; its close key keeps the words as a
- * draft through a reload, and its save key submits the words and puts the
- * cursor back on the paragraph.
+ * The note: the sheet lists the note's keys; the note's key opens the
+ * note under the marked paragraph, with its label and the focus in its
+ * box, and its save names its key in its tooltip and shows it only while
+ * ⌘ or Ctrl is held; its close key keeps the words as a draft through a
+ * reload, and its save key submits the words and puts the cursor back on
+ * the paragraph.
  *
  * @param {import('playwright').Page} page a page loaded at a review
  * @param {{ acts: object, words?: string, timeout?: number }} options
@@ -137,6 +234,7 @@ export async function note(page, { acts, words = 'A note kept as a draft, then s
   // The cursor marks a paragraph past the first, in an item where the
   // review has a list.
   let at = await loaded(page, act, timeout);
+  await keyOnSheet(page, acts, act, [note, note.save]);
   if (at.kind === 'item') {
     await press(page, acts.cursor.into.key);
     at = await markedNow(page);
@@ -157,6 +255,7 @@ export async function note(page, { acts, words = 'A note kept as a draft, then s
   if (!now.open) departs(act, opening, `the note under ${where} did not open`);
   if (now.label !== label) departs(act, opening, `its label reads "${now.label}", where acts.json gives "${label}"`);
   if (now.focus !== "the note's box") departs(act, opening, `the focus is on ${now.focus}, not in the note's box`);
+  await keyOnControl(page, act, `the key of its ${note.save.label}`, saveOf, note.save.label, timeout);
 
   // The close key keeps the words on the paragraph as a draft.
   const closing = `closing the note with ${note.close.key}`;
@@ -319,6 +418,12 @@ async function answer(act, page, { acts, key, end = 'cancel', timeout = 5000 }) 
     departs(act, finding, `its control reads "${control.words}", where acts.json gives "${entry.label}"`);
   if (!control.key) departs(act, finding, `its control holds no <kbd> with its key`);
 
+  // Its key in its control's tooltip, on the control while ⌘ or Ctrl is
+  // held, and on the sheet, with Cancel's.
+  const selector = `[data-ap-review] [data-ap-act="${act}"]`;
+  await keyOnControl(page, act, 'the key of its control', selector, entry.label, timeout);
+  await keyOnSheet(page, acts, act, [entry, acts.wait.cancel]);
+
   // Its key starts the wait, at the act and nowhere else.
   const starting = `starting the wait with ${entry.key}`;
   await press(page, entry.key);
@@ -353,6 +458,8 @@ async function answer(act, page, { acts, key, end = 'cancel', timeout = 5000 }) 
     departs(act, waiting, `its Cancel reads "${wait.cancel.words}", where acts.json gives "${acts.wait.cancel.label}"`);
   }
   if (!wait.cancel.key) departs(act, waiting, `its ${acts.wait.cancel.label} holds no <kbd> with its key`);
+  const cancel = acts.wait.cancel.label;
+  await keyOnControl(page, act, `the key of its ${cancel}`, '[data-ap-wait] [data-ap-cancel]', cancel, timeout);
 
   if (end === 'cancel') {
     // Cancel's key ends the wait, the control shows again, and the page's
@@ -397,9 +504,11 @@ async function answer(act, page, { acts, key, end = 'cancel', timeout = 5000 }) 
 }
 
 /**
- * The accept: its key starts the wait for the person's key, which shows
- * what to do, the key's name and the time left with Cancel, and the act
- * ends by Cancel or by the failure the page is set to give.
+ * The accept: its control names its key in its tooltip, shows it only
+ * while ⌘ or Ctrl is held, and the sheet lists it; its key starts the wait
+ * for the person's key, which shows what to do, the key's name and the
+ * time left with Cancel, whose key shows as the control's does; and the
+ * act ends by Cancel or by the failure the page is set to give.
  *
  * @param {import('playwright').Page} page a page loaded at a review
  * @param {{ acts: object, key: { kind: 'security-key' | 'passkey', name: string, touch?: boolean },
@@ -414,8 +523,9 @@ export const sendBack = (page, options) => answer('send-back', page, options);
 export const drop = (page, options) => answer('drop', page, options);
 
 /**
- * The send of the notes: its key, outside a text field, activates the
- * page's control for sending them.
+ * The send of the notes: its control names its key in its tooltip, shows
+ * it only while ⌘ or Ctrl is held, and the sheet lists it; its key,
+ * outside a text field, activates the page's control for sending them.
  *
  * @param {import('playwright').Page} page a page loaded at a review
  * @param {{ acts: object, timeout?: number }} options
@@ -432,6 +542,9 @@ export async function send(page, { acts, timeout = 5000 }) {
   if (control.words !== entry.label)
     departs(act, finding, `its control reads "${control.words}", where acts.json gives "${entry.label}"`);
   if (!control.key) departs(act, finding, 'its control holds no <kbd> with its key');
+  const selector = `[data-ap-review] [data-ap-act="${act}"]`;
+  await keyOnControl(page, act, 'the key of its control', selector, entry.label, timeout);
+  await keyOnSheet(page, acts, act, [entry]);
 
   // What the control does is kept in the tab, so a page that sends by a
   // plain POST shows it too.
