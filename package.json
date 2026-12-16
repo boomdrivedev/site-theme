@@ -26,7 +26,6 @@
   ],
   "files": [
     "src",
-    "!src/lib.rs",
     "LICENSE-MIT",
     "LICENSE-APACHE",
     "README.md"

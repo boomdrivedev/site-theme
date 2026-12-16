@@ -65,7 +65,7 @@ Cargo writes into every package: `Cargo.toml.orig`, `Cargo.lock` and
 #### Scenario: The packed crate
 
 - **WHEN** `bun run crate` packs the crate
-- **THEN** Cargo's list of the package holds the five files, `src/lib.rs`, `Cargo.toml`, `README.md`, `LICENSE-MIT` and `LICENSE-APACHE`, its only other files are Cargo's own records, `Cargo.toml.orig`, `Cargo.lock` and `.cargo_vcs_info.json`, and the packed crate builds
+- **THEN** Cargo's list of the package holds the five files, `crate/lib.rs`, `Cargo.toml`, `README.md`, `LICENSE-MIT` and `LICENSE-APACHE`, its only other files are Cargo's own records, `Cargo.toml.orig`, `Cargo.lock` and `.cargo_vcs_info.json`, and the packed crate builds
 
 ### Requirement: The crate names no version and depends on no crate
 

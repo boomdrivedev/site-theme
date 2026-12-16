@@ -10,23 +10,23 @@
 //! tool's page draws in the tokens' fallback faces.
 
 /// The `--ap-*` tokens: type, layout, ink and paper in both themes.
-pub const TOKENS_CSS: &str = include_str!("tokens.css");
+pub const TOKENS_CSS: &str = include_str!("../src/tokens.css");
 
 /// The look of each act, drawn from the markup a page writes and the
 /// tokens alone; it imports `./tokens.css`.
-pub const ACTS_CSS: &str = include_str!("acts.css");
+pub const ACTS_CSS: &str = include_str!("../src/acts.css");
 
 /// Each act's label, key, fields and words in each state, the wait's
 /// shared lines and the cursor's keys.
-pub const ACTS_JSON: &str = include_str!("acts.json");
+pub const ACTS_JSON: &str = include_str!("../src/acts.json");
 
 /// The keys of a review on a page drawn in HTML, an ES module that
 /// imports `./acts.json`.
-pub const REVIEW_JS: &str = include_str!("review.js");
+pub const REVIEW_JS: &str = include_str!("../src/review.js");
 
 /// The browser test of each act, which a page's own suite runs against
 /// itself; it imports nothing.
-pub const ACT_TESTS_JS: &str = include_str!("act-tests.js");
+pub const ACT_TESTS_JS: &str = include_str!("../src/act-tests.js");
 
 /// Each file, by the name a tool serves it under, with its text.
 pub const FILES: &[(&str, &str)] = &[
@@ -172,7 +172,7 @@ mod tests {
             .filter(|file| !cargos.contains(&file.as_str()))
             .collect();
         let mut expected: BTreeSet<_> = FILES.iter().map(|(name, _)| format!("src/{name}")).collect();
-        expected.extend(["src/lib.rs", "Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE"].map(String::from));
+        expected.extend(["crate/lib.rs", "Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE"].map(String::from));
         assert_eq!(listed, expected);
     }
 }

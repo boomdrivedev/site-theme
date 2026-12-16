@@ -14,7 +14,7 @@ readme = "README.md"
 # Each path from the root, as a pattern without a slash matches at any
 # depth.
 include = [
-  "/src/lib.rs",
+  "/crate/lib.rs",
   "/src/tokens.css",
   "/src/acts.css",
   "/src/acts.json",
@@ -26,4 +26,4 @@ include = [
 ]
 
 [lib]
-path = "src/lib.rs"
+path = "crate/lib.rs"
