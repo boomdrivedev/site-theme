@@ -15,7 +15,9 @@ describe('faces', () => {
     const page = await browser.open('/site-theme/plain/boomdrive/');
     const loaded = await page.evaluate(async () => {
       await document.fonts.ready;
-      return [...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family.replace(/^["']|["']$/g, ''));
+      return [...document.fonts]
+        .filter((face) => face.status === 'loaded')
+        .map((face) => face.family.replace(/^["']|["']$/g, ''));
     });
     expect([...new Set(loaded)].sort()).toEqual(['IBM Plex Mono', 'IBM Plex Sans', 'Space Grotesk']);
   });

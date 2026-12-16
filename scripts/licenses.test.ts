@@ -36,7 +36,10 @@ function tree(packages: Record<string, Record<string, unknown>>): string {
   return root;
 }
 
-const failed = (root: string) => check(root, policy).failures.map((f) => f.pkg).sort();
+const failed = (root: string) =>
+  check(root, policy)
+    .failures.map((f) => f.pkg)
+    .sort();
 
 describe('the check', () => {
   test('passes a tree whose every licence is on the list', () => {

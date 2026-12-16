@@ -38,12 +38,15 @@ async function open(path: string, width: number, scheme: Scheme, reduced = false
 
 // Stops every animation at one moment of the loop.
 async function at(page: Page, pct: number) {
-  await page.evaluate((ms) => {
-    for (const a of document.getAnimations()) {
-      a.pause();
-      a.currentTime = ms;
-    }
-  }, (pct / 100) * T);
+  await page.evaluate(
+    (ms) => {
+      for (const a of document.getAnimations()) {
+        a.pause();
+        a.currentTime = ms;
+      }
+    },
+    (pct / 100) * T,
+  );
 }
 
 async function shot(page: Page, name: string, selector?: string) {

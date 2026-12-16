@@ -47,7 +47,8 @@ mod tests {
     const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 
     fn tree(path: &str) -> String {
-        std::fs::read_to_string(Path::new(ROOT).join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
+        std::fs::read_to_string(Path::new(ROOT).join(path))
+            .unwrap_or_else(|e| panic!("{path}: {e}"))
     }
 
     // The text with its comments blanked: CSS's and JavaScript's block
@@ -57,7 +58,9 @@ mod tests {
         let mut rest = text;
         while let Some(start) = rest.find("/*") {
             out.push_str(&rest[..start]);
-            rest = rest[start..].find("*/").map_or("", |end| &rest[start + end + 2..]);
+            rest = rest[start..]
+                .find("*/")
+                .map_or("", |end| &rest[start + end + 2..]);
         }
         out.push_str(rest);
         out.lines()
@@ -81,7 +84,11 @@ mod tests {
                     continue;
                 }
                 let mut after = text[at..].trim_start();
-                after = after.strip_prefix('(').or_else(|| after.strip_prefix("url(")).unwrap_or(after).trim_start();
+                after = after
+                    .strip_prefix('(')
+                    .or_else(|| after.strip_prefix("url("))
+                    .unwrap_or(after)
+                    .trim_start();
                 let Some(quote) = after.chars().next().filter(|c| *c == '\'' || *c == '"') else {
                     continue;
                 };
@@ -112,10 +119,26 @@ mod tests {
     #[test]
     fn each_file_as_the_tree_holds_it() {
         let names: Vec<_> = FILES.iter().map(|(name, _)| *name).collect();
-        assert_eq!(names, ["tokens.css", "acts.css", "acts.json", "review.js", "act-tests.js"]);
-        assert_eq!(names.iter().collect::<BTreeSet<_>>().len(), names.len(), "a file is named twice");
+        assert_eq!(
+            names,
+            [
+                "tokens.css",
+                "acts.css",
+                "acts.json",
+                "review.js",
+                "act-tests.js"
+            ]
+        );
+        assert_eq!(
+            names.iter().collect::<BTreeSet<_>>().len(),
+            names.len(),
+            "a file is named twice"
+        );
         for (name, text) in FILES {
-            assert!(*text == tree(&format!("src/{name}")), "{name} differs from src/{name}");
+            assert!(
+                *text == tree(&format!("src/{name}")),
+                "{name} differs from src/{name}"
+            );
         }
     }
 
@@ -125,23 +148,51 @@ mod tests {
         let mut every = Vec::new();
         for (name, text) in FILES {
             for import in imports(text) {
-                let file = import.strip_prefix("./").unwrap_or_else(|| panic!("{name} imports {import}, which is not beside it"));
-                assert!(names.contains(file), "{name} imports {import}, which the crate does not give");
+                let file = import
+                    .strip_prefix("./")
+                    .unwrap_or_else(|| panic!("{name} imports {import}, which is not beside it"));
+                assert!(
+                    names.contains(file),
+                    "{name} imports {import}, which the crate does not give"
+                );
                 every.push((*name, import));
             }
         }
-        assert!(every.contains(&("acts.css", "./tokens.css".to_string())), "{every:?}");
-        assert!(every.contains(&("review.js", "./acts.json".to_string())), "{every:?}");
-        assert!(!every.iter().any(|(name, _)| *name == "act-tests.js"), "act-tests.js imports: {every:?}");
+        assert!(
+            every.contains(&("acts.css", "./tokens.css".to_string())),
+            "{every:?}"
+        );
+        assert!(
+            every.contains(&("review.js", "./acts.json".to_string())),
+            "{every:?}"
+        );
+        assert!(
+            !every.iter().any(|(name, _)| *name == "act-tests.js"),
+            "act-tests.js imports: {every:?}"
+        );
     }
 
     #[test]
     fn the_manifest() {
         let manifest = tree("Cargo.toml");
-        assert_eq!(field(&manifest, "[package]", "name").as_deref(), Some("\"site-theme\""));
-        assert_eq!(field(&manifest, "[package]", "version"), None, "the manifest names a version");
-        assert_eq!(field(&manifest, "[package]", "license").as_deref(), Some("\"MIT OR Apache-2.0\""));
-        for line in manifest.lines().map(str::trim).filter(|l| l.starts_with('[')) {
+        assert_eq!(
+            field(&manifest, "[package]", "name").as_deref(),
+            Some("\"site-theme\"")
+        );
+        assert_eq!(
+            field(&manifest, "[package]", "version"),
+            None,
+            "the manifest names a version"
+        );
+        assert_eq!(
+            field(&manifest, "[package]", "license").as_deref(),
+            Some("\"MIT OR Apache-2.0\"")
+        );
+        for line in manifest
+            .lines()
+            .map(str::trim)
+            .filter(|l| l.starts_with('['))
+        {
             assert!(!line.contains("dependencies"), "the manifest has {line}");
         }
         let lock = tree("Cargo.lock");
@@ -161,7 +212,11 @@ mod tests {
             .current_dir(ROOT)
             .output()
             .expect("cargo package --list");
-        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
         // Cargo writes its own records into every package: the manifest as
         // written, the lock, and where in Git it was packed.
         let cargos = ["Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json"];
@@ -171,8 +226,20 @@ mod tests {
             .map(str::to_string)
             .filter(|file| !cargos.contains(&file.as_str()))
             .collect();
-        let mut expected: BTreeSet<_> = FILES.iter().map(|(name, _)| format!("src/{name}")).collect();
-        expected.extend(["crate/lib.rs", "Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE"].map(String::from));
+        let mut expected: BTreeSet<_> = FILES
+            .iter()
+            .map(|(name, _)| format!("src/{name}"))
+            .collect();
+        expected.extend(
+            [
+                "crate/lib.rs",
+                "Cargo.toml",
+                "README.md",
+                "LICENSE-MIT",
+                "LICENSE-APACHE",
+            ]
+            .map(String::from),
+        );
         assert_eq!(listed, expected);
     }
 }

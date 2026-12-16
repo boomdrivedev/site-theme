@@ -38,8 +38,11 @@ describe('act tests: note', () => {
     const page = await browser.open('/review.html?departs=label');
     const message = await thrown(actTests.note(page, { acts }));
     expect(message).toBeString();
-    for (const part of ['note', 'opening the note', 'Your note on ¶2', 'Comment on ¶2']) expect(message).toContain(part);
-    expect(message).toMatchInlineSnapshot(`"note: opening the note with Enter: its label reads "Comment on ¶2", where acts.json gives "Your note on ¶2""`);
+    for (const part of ['note', 'opening the note', 'Your note on ¶2', 'Comment on ¶2'])
+      expect(message).toContain(part);
+    expect(message).toMatchInlineSnapshot(
+      `"note: opening the note with Enter: its label reads "Comment on ¶2", where acts.json gives "Your note on ¶2""`,
+    );
   });
 });
 
@@ -51,17 +54,28 @@ describe('act tests: answers', () => {
   test('a cancelled accept', async () => {
     const page = await browser.open(`/review.html?${query(yubikey)}`);
     await actTests.accept(page, { acts, key: yubikey, end: 'cancel' });
-    expect(await page.evaluate(() => (window as unknown as { toolLog: string[] }).toolLog)).toEqual(['accept', 'cancel']);
+    expect(await page.evaluate(() => (window as unknown as { toolLog: string[] }).toolLog)).toEqual([
+      'accept',
+      'cancel',
+    ]);
   });
 
   test('a send back that times out', async () => {
-    const page = await browser.open(`/review.html?${query(passkey)}&fails=timeout&program=${encodeURIComponent('operation timed out')}`);
+    const page = await browser.open(
+      `/review.html?${query(passkey)}&fails=timeout&program=${encodeURIComponent('operation timed out')}`,
+    );
     await actTests.sendBack(page, { acts, key: passkey, end: { fails: 'timeout', program: 'operation timed out' } });
   });
 
   test('a drop with a key that signs with no touch, and no key to reach', async () => {
-    const page = await browser.open(`/review.html?${query(yubikey)}&touch=no&fails=no-key&program=${encodeURIComponent('no authenticator found')}`);
-    await actTests.drop(page, { acts, key: { ...yubikey, touch: false }, end: { fails: 'no-key', program: 'no authenticator found' } });
+    const page = await browser.open(
+      `/review.html?${query(yubikey)}&touch=no&fails=no-key&program=${encodeURIComponent('no authenticator found')}`,
+    );
+    await actTests.drop(page, {
+      acts,
+      key: { ...yubikey, touch: false },
+      end: { fails: 'no-key', program: 'no authenticator found' },
+    });
   });
 
   test('a wait with a line missing', async () => {
@@ -69,7 +83,9 @@ describe('act tests: answers', () => {
     const message = await thrown(actTests.accept(page, { acts, key: yubikey, end: 'cancel' }));
     expect(message).toBeString();
     for (const part of ['accept', 'the wait', '"key"', yubikey.name]) expect(message).toContain(part);
-    expect(message).toMatchInlineSnapshot(`"accept: the wait: it shows no line "key", the key's name "YubiKey 5C on your keyring · security key""`);
+    expect(message).toMatchInlineSnapshot(
+      `"accept: the wait: it shows no line "key", the key's name "YubiKey 5C on your keyring · security key""`,
+    );
   });
 });
 

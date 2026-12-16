@@ -12,7 +12,9 @@ const browser = session();
 // Each paragraph or item the cursor marks, as ¶<n> or the item's id.
 const marked = (page: Page) =>
   page.$$eval('[aria-current="true"]', (all) =>
-    all.map((e) => (e.hasAttribute('data-ap-paragraph') ? `¶${e.getAttribute('data-ap-paragraph')}` : e.getAttribute('data-ap-item'))),
+    all.map((e) =>
+      e.hasAttribute('data-ap-paragraph') ? `¶${e.getAttribute('data-ap-paragraph')}` : e.getAttribute('data-ap-item'),
+    ),
   );
 
 // Whether the element the selector finds is wholly in the view.
@@ -60,7 +62,9 @@ describe('review keys: items', () => {
       seen.push(await marked(page));
     }
     expect(seen).toEqual([['keys'], ['¶1'], ['¶2'], ['keys']]);
-    const inside = await page.$eval('[aria-current="true"]', (e) => e.closest('[data-ap-item]')?.getAttribute('data-ap-item'));
+    const inside = await page.$eval('[aria-current="true"]', (e) =>
+      e.closest('[data-ap-item]')?.getAttribute('data-ap-item'),
+    );
     expect(inside).toBe('keys');
   });
 
@@ -87,7 +91,8 @@ const focused = (page: Page) =>
     return e.tagName.toLowerCase();
   });
 
-const hasDraft = (page: Page, n: number) => page.$eval(`[data-ap-paragraph="${n}"]`, (e) => e.hasAttribute('data-ap-draft'));
+const hasDraft = (page: Page, n: number) =>
+  page.$eval(`[data-ap-paragraph="${n}"]`, (e) => e.hasAttribute('data-ap-draft'));
 
 describe('review keys: notes', () => {
   test('opening a note', async () => {
@@ -208,7 +213,11 @@ describe('review keys: sheet', () => {
         label: row.querySelector('dd')?.textContent,
       })),
     );
-    const entries = [...Object.values(acts.cursor), ...Object.values(acts.acts)] as { key: string; also?: string[]; label: string }[];
+    const entries = [...Object.values(acts.cursor), ...Object.values(acts.acts)] as {
+      key: string;
+      also?: string[];
+      label: string;
+    }[];
     for (const { key, also = [], label } of entries) expect(rows).toContainEqual({ keys: [key, ...also], label });
     await page.keyboard.press('Escape');
     expect(await sheet.evaluate((e: HTMLDialogElement) => e.open)).toBe(false);

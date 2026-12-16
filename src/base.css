@@ -16,7 +16,7 @@ body {
   margin: 0;
   background: var(--ap-bg);
   color: var(--ap-fg-2);
-  font: 17px/1.65 var(--ap-font-sans);
+  font: 17px / 1.65 var(--ap-font-sans);
 }
 h1,
 h2,

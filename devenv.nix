@@ -23,6 +23,14 @@ let
       };
     }
   );
+
+  # Biome, which formats and lints the package's TypeScript, JavaScript,
+  # JSON and CSS by biome.json: nixpkgs' build, pinned by devenv.lock and
+  # asserted to be the version biome.json's schema names, so every host
+  # that runs a check runs the same.
+  biome =
+    assert pkgs.biome.version == "2.5.13";
+    pkgs.biome;
 in
 {
   # Every tool the package and its demo run is declared here, never assumed
@@ -35,6 +43,7 @@ in
     # The specs and changes under openspec/: the release pinned above, never
     # the host's.
     openspec
+    biome
   ];
 
   env.PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers-chromium}";
@@ -47,10 +56,13 @@ in
     enable = true;
     channel = "stable";
     version = "1.100.1";
+    # rustfmt and clippy for the crate's format and lint.
     components = [
       "rustc"
       "cargo"
       "rust-std"
+      "rustfmt"
+      "clippy"
     ];
   };
 

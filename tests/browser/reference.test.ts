@@ -30,7 +30,10 @@ describe('reference review', () => {
 
   test('draws the reference list of two items under ?list', async () => {
     const page = await browser.open('/review.html?list');
-    expect(await page.locator('[data-ap-list] [data-ap-item]').evaluateAll(names, 'data-ap-item')).toEqual(['tokens', 'keys']);
+    expect(await page.locator('[data-ap-list] [data-ap-item]').evaluateAll(names, 'data-ap-item')).toEqual([
+      'tokens',
+      'keys',
+    ]);
     expect(await page.locator('[data-ap-item="keys"] [data-ap-paragraph]').count()).toBe(3);
   });
 });
