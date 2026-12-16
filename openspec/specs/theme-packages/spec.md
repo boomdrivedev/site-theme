@@ -22,8 +22,20 @@ no source of the crate.
 
 #### Scenario: The npm package's files
 
-- **WHEN** the packages check lists the files that bun would pack
+- **WHEN** the packages check lists the files that bun would pack from a copy of the tree, its manifest given a version as timber's npm projection gives one
 - **THEN** they hold each exported file and no `.rs` file
+
+### Requirement: The npm manifest names no version
+
+`package.json` SHALL name no version, not even `0.0.0`
+(`no-file-of-a-tree-carries-a-version`): timber's npm projection gives
+the package its version before it packs it, and a site takes the
+package from Git at a tag.
+
+#### Scenario: The npm manifest
+
+- **WHEN** the packages check reads `package.json`
+- **THEN** it has no `version` field
 
 ### Requirement: The crate gives the same files' bytes
 
@@ -52,8 +64,8 @@ Cargo writes into every package: `Cargo.toml.orig`, `Cargo.lock` and
 
 #### Scenario: The packed crate
 
-- **WHEN** `bun run crate` packs the crate
-- **THEN** Cargo's list of the package holds the five files, `src/lib.rs`, `Cargo.toml`, `README.md`, `LICENSE-MIT` and `LICENSE-APACHE`, its only other files are Cargo's own records, `Cargo.toml.orig`, `Cargo.lock` and `.cargo_vcs_info.json`, and the packed crate builds
+- **WHEN** `crate:test` packs the crate
+- **THEN** Cargo's list of the package holds the five files, `crate/lib.rs`, `Cargo.toml`, `README.md`, `LICENSE-MIT` and `LICENSE-APACHE`, its only other files are Cargo's own records, `Cargo.toml.orig`, `Cargo.lock` and `.cargo_vcs_info.json`, and the packed crate builds
 
 ### Requirement: The crate names no version and depends on no crate
 
@@ -67,13 +79,20 @@ reads every dependency of the theme.
 - **WHEN** the crate's tests read `Cargo.toml` and `Cargo.lock`
 - **THEN** the manifest's package has no `version` and the licence `MIT OR Apache-2.0`, and the lock names the package `site-theme` alone
 
-### Requirement: The crate's check is in the gate
+### Requirement: The crate's checks are tasks of its moon project
 
-`bun run crate` SHALL test the crate and pack it with the Rust release
-that devenv.nix pins, with the lock as it is, and `bun run check` SHALL
-run it.
+The crate SHALL be moon's project `crate`. Its test task SHALL test the
+crate and pack it with the Rust release that devenv.nix pins, with the
+lock as it is. Its format, lint and typecheck tasks SHALL carry the tag
+`check-static`, which the gate requires, and its test task SHALL not
+(the user, 2026-12-03: no slow test runs in any gate).
 
-#### Scenario: The gate runs the crate's check
+#### Scenario: The crate's test task
 
-- **WHEN** `bun run check` runs in the devenv shell
-- **THEN** it runs `bun run crate`, which runs the crate's tests and packs the crate, and fails where either fails
+- **WHEN** `crate:test` runs in the devenv shell
+- **THEN** it runs the crate's tests and packs the crate, and fails where either fails
+
+#### Scenario: The gate runs the crate's static checks alone
+
+- **WHEN** the packages check reads `.config/sluice.toml` and `crate/moon.yml`
+- **THEN** each branch requires `#check-static` alone, and the crate's format, lint and typecheck carry that tag and its test does not

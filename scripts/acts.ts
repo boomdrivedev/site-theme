@@ -68,7 +68,9 @@ export function validateActs(acts: Json): string[] {
     }
     for (const [placeholder] of text.matchAll(/\{[^{}]*\}/g)) {
       if (!placeholders.has(placeholder)) {
-        failures.push(`${entry(path)}: ${placeholder} is no placeholder a page fills; the words hold {n}, {key} and {time} alone (${where})`);
+        failures.push(
+          `${entry(path)}: ${placeholder} is no placeholder a page fills; the words hold {n}, {key} and {time} alone (${where})`,
+        );
       }
     }
   }
@@ -131,7 +133,8 @@ const length =
   /(?<![\w.#-])(\d*\.?\d+)(px|rem|em|ex|ch|cap|ic|lh|rlh|vw|vh|vi|vb|vmin|vmax|svw|svh|lvw|lvh|dvw|dvh|cqw|cqh|cqi|cqb|cqmin|cqmax|cm|mm|q|in|pt|pc)(?![\w-])/gi;
 
 // The generic families, and the faces a font shorthand may name.
-const genericFaces = /(?<![\w-])(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-serif|ui-sans-serif|ui-monospace|ui-rounded|math|emoji|fangsong)(?![\w-])/i;
+const genericFaces =
+  /(?<![\w-])(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-serif|ui-sans-serif|ui-monospace|ui-rounded|math|emoji|fangsong)(?![\w-])/i;
 
 // The text with each comment and each string's content blanked, so each
 // finding keeps its line and its place.
@@ -155,7 +158,8 @@ export function lintStylesheet(css: string, tokens: string): string[] {
   // Each length in the text from `start`, but 0.
   const lengths = (part: string, start: number, what: string) => {
     for (const match of part.matchAll(length)) {
-      if (Number(match[1]) !== 0) found(start + match.index!, `${what} writes ${match[0]}, a length of its own; take it from a --ap- token`);
+      if (Number(match[1]) !== 0)
+        found(start + match.index!, `${what} writes ${match[0]}, a length of its own; take it from a --ap- token`);
     }
   };
 
@@ -175,16 +179,19 @@ export function lintStylesheet(css: string, tokens: string): string[] {
       found(match.index!, `${property} is a token that tokens.css does not define`);
     }
     for (const token of value.matchAll(/--ap-[\w-]+/g)) {
-      if (!defined.has(token[0])) found(start + token.index!, `${shown} names ${token[0]}, which tokens.css does not define`);
+      if (!defined.has(token[0]))
+        found(start + token.index!, `${shown} names ${token[0]}, which tokens.css does not define`);
     }
 
-    for (const hex of value.matchAll(/#[0-9a-f]{3,8}(?![\w-])/gi)) found(start + hex.index!, `${shown} is a colour of its own; take it from a --ap- token`);
+    for (const hex of value.matchAll(/#[0-9a-f]{3,8}(?![\w-])/gi))
+      found(start + hex.index!, `${shown} is a colour of its own; take it from a --ap- token`);
     for (const fn of value.matchAll(/(?<![\w-])(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/gi)) {
       found(start + fn.index!, `${shown} is a colour of its own; take it from a --ap- token`);
     }
     const words = value.replace(/var\(\s*--[\w-]+/g, (all) => ' '.repeat(all.length));
     for (const word of words.matchAll(/(?<![\w-])[a-z]+(?![\w-])/gi)) {
-      if (namedColours.has(word[0].toLowerCase())) found(start + word.index!, `${shown} is a colour of its own; take it from a --ap- token`);
+      if (namedColours.has(word[0].toLowerCase()))
+        found(start + word.index!, `${shown} is a colour of its own; take it from a --ap- token`);
     }
 
     lengths(value, start, shown);
@@ -194,7 +201,8 @@ export function lintStylesheet(css: string, tokens: string): string[] {
     }
     if (property === 'font') {
       const original = css.slice(start, start + value.length).replace(/var\(--ap-font-[\w-]+\)/g, '');
-      if (/["']/.test(original) || genericFaces.test(original)) found(start, `${shown} names a face of its own; take it from var(--ap-font-…)`);
+      if (/["']/.test(original) || genericFaces.test(original))
+        found(start, `${shown} names a face of its own; take it from var(--ap-font-…)`);
     }
   }
 

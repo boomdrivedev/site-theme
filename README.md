@@ -399,18 +399,25 @@ or later for the Starlight parts.
 ## Working on it
 
 ```sh
-devenv shell             # bun, Playwright's Chromium, OpenSpec and Rust, from devenv.nix
-bun run demo             # http://localhost:4321/site-theme/
-shots [dir]              # build the demo and screenshot it into dir
-bun run crate            # the crate's tests, then the crate packed as Cargo packs it
-bun run browser          # the browser check: the reference review and the built demo, in Chromium
-bun run check            # the gate: each dependency's licence, the specs and open changes, the checks' cases, the crate, the demo's build, the browser check
+devenv shell               # bun, Biome, Playwright's Chromium, OpenSpec, Rust and moon, from devenv.nix
+bun run demo               # http://localhost:4321/site-theme/
+shots [dir]                # build the demo and screenshot it into dir
+moon run ':#check-static'  # the gate: each project's format, lint and typecheck, and each dependency's licence
+moon run package:test      # the checks' cases, then the browser tests: the reference review and the built demo, in Chromium
+moon run crate:test        # the crate's tests, then the crate packed as Cargo packs it
+moon run ':#check-fast'    # every check: the gate's, both test tasks, the specs and the open changes
 ```
+
+moon runs each check as a task of its project (`.moon/workspace.yml`):
+`package`, the npm package at the tree's root (`moon.yml`), and `crate`,
+the crate, whose Rust is `crate/lib.rs` (`crate/moon.yml`). Each has a
+format, lint, typecheck and test task. sluice's gate on every merge
+requires the tasks tagged `check-static` and runs no test.
 
 A change to the theme is OpenSpec's: `openspec/specs` holds what the
 theme does, and each open change under `openspec/changes` its proposal,
-design, tasks and the deltas to those specs. `bun run specs` validates
-the specs with `openspec validate --strict`, and `bun run changes` each
+design, tasks and the deltas to those specs. `package:specs` validates
+the specs with `openspec validate --strict`, and `package:changes` each
 open change the same way, and that it archives cleanly
 (`scripts/check-changes.sh`). OpenSpec's skills and commands for Claude
 are under `.claude/`, as the pinned OpenSpec writes them.
@@ -439,7 +446,7 @@ Certificate of Origin sign-off on each of its commits
 ([CONTRIBUTING.md](CONTRIBUTING.md)).
 
 No dependency may bind the theme's licence
-(`a-tools-dependencies-leave-its-license-free`). `bun run licenses`, in
+(`a-tools-dependencies-leave-its-license-free`). `package:licenses`, in
 sluice's gate on every merge, reads the licence of each package that bun
 has installed, the fonts the theme ships and the demo's Astro alike,
 against `licenses.toml`, and fails a package with no licence or with

@@ -13,7 +13,8 @@
 // crate gives it as text that a tool writes beside its own test.
 
 // The words of acts.json with their placeholders filled.
-const fill = (words, values) => words.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
+const fill = (words, values) =>
+  words.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
 
 // A key of acts.json as Playwright presses it: Mod is Command on a Mac and
 // Control elsewhere.
@@ -143,7 +144,8 @@ export async function note(page, { acts, words = 'A note kept as a draft, then s
   }
   await press(page, acts.cursor.next.key);
   at = await markedNow(page);
-  if (at.count !== 1 || at.kind !== 'paragraph') departs(act, `marking a paragraph with ${acts.cursor.next.key}`, named(at));
+  if (at.count !== 1 || at.kind !== 'paragraph')
+    departs(act, `marking a paragraph with ${acts.cursor.next.key}`, named(at));
   const where = `¶${at.n}`;
   const label = fill(note.fields[0].label, { n: at.n });
 
@@ -283,7 +285,11 @@ function linesHold(act, step, lines, expected) {
     const at = lines.findIndex(([name], i) => i >= from && name === line);
     if (at < 0) {
       const anywhere = lines.some(([name]) => name === line);
-      departs(act, step, anywhere ? `its line "${line}", ${what}, is out of order` : `it shows no line "${line}", ${what}`);
+      departs(
+        act,
+        step,
+        anywhere ? `its line "${line}", ${what}, is out of order` : `it shows no line "${line}", ${what}`,
+      );
     }
     const shown = lines[at][1];
     if (words instanceof RegExp ? !words.test(shown) : shown !== words) {
@@ -309,7 +315,8 @@ async function answer(act, page, { acts, key, end = 'cancel', timeout = 5000 }) 
   const control = await controlNow(page, act);
   if (!control) departs(act, finding, `the page has no data-ap-act="${act}"`);
   if (!control.shown) departs(act, finding, `its control does not show`);
-  if (control.words !== entry.label) departs(act, finding, `its control reads "${control.words}", where acts.json gives "${entry.label}"`);
+  if (control.words !== entry.label)
+    departs(act, finding, `its control reads "${control.words}", where acts.json gives "${entry.label}"`);
   if (!control.key) departs(act, finding, `its control holds no <kbd> with its key`);
 
   // Its key starts the wait, at the act and nowhere else.
@@ -369,7 +376,8 @@ async function answer(act, page, { acts, key, end = 'cancel', timeout = 5000 }) 
 
   // The failure: why, what to do next, then the program's own words.
   const { fails: cause, program } = end;
-  if (!(cause in entry.fails)) throw new Error(`${act}: its options: end.fails is one of ${Object.keys(entry.fails).join(', ')}`);
+  if (!(cause in entry.fails))
+    throw new Error(`${act}: its options: end.fails is one of ${Object.keys(entry.fails).join(', ')}`);
   const failing = `failing with ${cause}`;
   await waitFor(
     page,
@@ -421,7 +429,8 @@ export async function send(page, { acts, timeout = 5000 }) {
   const control = await controlNow(page, act);
   if (!control) departs(act, finding, `the page has no data-ap-act="${act}"`);
   if (!control.shown) departs(act, finding, 'its control does not show');
-  if (control.words !== entry.label) departs(act, finding, `its control reads "${control.words}", where acts.json gives "${entry.label}"`);
+  if (control.words !== entry.label)
+    departs(act, finding, `its control reads "${control.words}", where acts.json gives "${entry.label}"`);
   if (!control.key) departs(act, finding, 'its control holds no <kbd> with its key');
 
   // What the control does is kept in the tab, so a page that sends by a
@@ -434,7 +443,10 @@ export async function send(page, { acts, timeout = 5000 }) {
     sessionStorage.removeItem('ap-act-test:sent');
     document
       .querySelector('[data-ap-review] [data-ap-act="send"]')
-      .addEventListener('click', () => sessionStorage.setItem('ap-act-test:sent', 'yes'), { capture: true, once: true });
+      .addEventListener('click', () => sessionStorage.setItem('ap-act-test:sent', 'yes'), {
+        capture: true,
+        once: true,
+      });
   });
   await press(page, entry.key);
   await waitFor(
@@ -491,19 +503,34 @@ export async function cursor(page, { acts, timeout = 5000 }) {
   const start = await loaded(page, act, timeout);
 
   // Presses a key and checks what the cursor marks then.
-  const where = (at) => (at.kind === 'item' ? `the item at ${at.place + 1}` : `the paragraph at ${at.place + 1}${at.item ? ` of "${at.item}"` : ''}`);
+  const where = (at) =>
+    at.kind === 'item'
+      ? `the item at ${at.place + 1}`
+      : `the paragraph at ${at.place + 1}${at.item ? ` of "${at.item}"` : ''}`;
   async function step(key, what, want) {
     await press(page, key);
     const at = await markedNow(page);
-    const ok = at.count === 1 && at.kind === want.kind && at.place === want.place && (want.kind === 'item' || at.item === want.item);
-    if (!ok) departs(act, `${what} with ${key}`, `${named(at)}${at.count === 1 ? ` at ${at.place + 1}` : ''}, where ${where(want)} should be`);
+    const ok =
+      at.count === 1 &&
+      at.kind === want.kind &&
+      at.place === want.place &&
+      (want.kind === 'item' || at.item === want.item);
+    if (!ok)
+      departs(
+        act,
+        `${what} with ${key}`,
+        `${named(at)}${at.count === 1 ? ` at ${at.place + 1}` : ''}, where ${where(want)} should be`,
+      );
   }
 
   // Up and down among siblings, by each of their keys, and staying at
   // either end.
   async function walk(kind, item, count) {
     const at = (place) => ({ kind, item, place });
-    for (const [down, up] of [[next.key, previous.key], ...(next.also ?? []).map((key, i) => [key, previous.also?.[i] ?? previous.key])]) {
+    for (const [down, up] of [
+      [next.key, previous.key],
+      ...(next.also ?? []).map((key, i) => [key, previous.also?.[i] ?? previous.key]),
+    ]) {
       if (count > 1) {
         await step(down, 'walking down', at(1));
         await step(up, 'walking up', at(0));
@@ -520,9 +547,13 @@ export async function cursor(page, { acts, timeout = 5000 }) {
     await walk('item', start.item, items);
     const first = start;
     const { paragraphs } = await counts(page, first.item);
-    for (const [inKey, outKey] of [[into.key, out.key], ...(into.also ?? []).map((key, i) => [key, out.also?.[i] ?? out.key])]) {
+    for (const [inKey, outKey] of [
+      [into.key, out.key],
+      ...(into.also ?? []).map((key, i) => [key, out.also?.[i] ?? out.key]),
+    ]) {
       await step(inKey, 'stepping into the item', { kind: 'paragraph', item: first.item, place: 0 });
-      if (paragraphs > 1) await step(next.key, 'walking down in the item', { kind: 'paragraph', item: first.item, place: 1 });
+      if (paragraphs > 1)
+        await step(next.key, 'walking down in the item', { kind: 'paragraph', item: first.item, place: 1 });
       await step(outKey, 'stepping out to the list', { kind: 'item', place: 0 });
     }
   } else {
@@ -544,7 +575,8 @@ export async function cursor(page, { acts, timeout = 5000 }) {
   for (const [name, { key, also = [], label }] of entries) {
     const row = sheet.rows.find((r) => r.keys.includes(key));
     if (!row) departs(act, showing, `the sheet shows no row for ${name}'s ${key}`);
-    if (row.label !== label) departs(act, showing, `the row of ${key} reads "${row.label}", where acts.json gives "${label}"`);
+    if (row.label !== label)
+      departs(act, showing, `the row of ${key} reads "${row.label}", where acts.json gives "${label}"`);
     for (const other of also) {
       if (!row.keys.includes(other)) departs(act, showing, `the row of ${key} shows no ${other}`);
     }
@@ -553,7 +585,8 @@ export async function cursor(page, { acts, timeout = 5000 }) {
   await press(page, acts.wait.cancel.key);
   if ((await sheetNow(page)).open) departs(act, closing, 'the sheet is still open');
   const after = await markedNow(page);
-  if (JSON.stringify(after) !== JSON.stringify(before)) departs(act, closing, `${named(after)}, where the cursor was on ${where(before)}`);
+  if (JSON.stringify(after) !== JSON.stringify(before))
+    departs(act, closing, `${named(after)}, where the cursor was on ${where(before)}`);
 }
 
 /** Each act's test by its name in acts.json, and the cursor's. */

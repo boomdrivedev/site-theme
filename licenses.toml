@@ -1,6 +1,6 @@
 # The licences that leave the theme free to be MIT OR Apache-2.0
 # (a-tools-dependencies-leave-its-license-free). scripts/licenses.ts
-# (`bun run licenses`) reads the licence of each package that bun has
+# (package:licenses) reads the licence of each package that bun has
 # installed from bun.lock, the theme's own dependencies, the demo's and
 # theirs alike, and fails a package with no licence, or with only
 # licences that this file does not allow it.
@@ -26,6 +26,10 @@ allow = [
   # argparse, a port of Python's, which js-yaml takes: the Python
   # licence, permissive.
   "Python-2.0",
+  # tslib, which @astrojs/check's language server takes for the
+  # typecheck: the zero-clause BSD licence, permissive, with no condition
+  # at all.
+  "0BSD",
 ]
 
 # Each exception allows its licences to the packages it names alone, so a

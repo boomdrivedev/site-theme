@@ -37,7 +37,8 @@ describe('act look', () => {
     const accent = await token(page, '--ap-accent');
     expect(await style(page, '[data-ap-paragraph="2"]', 'border-left-color')).toBe(accent);
     expect(await style(page, '[data-ap-paragraph="2"]', 'border-left-style')).toBe('solid');
-    for (const n of [1, 3]) expect(await style(page, `[data-ap-paragraph="${n}"]`, 'border-left-color')).toBe(transparent);
+    for (const n of [1, 3])
+      expect(await style(page, `[data-ap-paragraph="${n}"]`, 'border-left-color')).toBe(transparent);
   });
 
   test('a closed note with words shows as a draft', async () => {
@@ -57,13 +58,17 @@ describe('act look', () => {
     await page.waitForSelector('[data-ap-wait]');
     expect(await page.locator('[data-ap-wait]').count()).toBe(1);
     expect(await page.locator('[data-ap-answers] [data-ap-wait]').count()).toBe(1);
-    const lines = await page.$$eval('[data-ap-wait] [data-ap-line]', (all) => all.map((e) => [e.getAttribute('data-ap-line'), e.textContent]));
+    const lines = await page.$$eval('[data-ap-wait] [data-ap-line]', (all) =>
+      all.map((e) => [e.getAttribute('data-ap-line'), e.textContent]),
+    );
     expect(lines.map(([line]) => line)).toEqual(['do', 'key', 'left']);
     expect(lines[0][1]).toBe('Touch your security key to accept.');
     expect(lines[1][1]).toBe('YubiKey 5C on your keyring · security key');
     expect(lines[2][1]).toMatch(/^\d+:\d\d left$/);
     const [doing, key, left, cancel] = await Promise.all(
-      ['do', 'key', 'left'].map((line) => box(page, `[data-ap-wait] [data-ap-line="${line}"]`)).concat(box(page, '[data-ap-wait] [data-ap-cancel]')),
+      ['do', 'key', 'left']
+        .map((line) => box(page, `[data-ap-wait] [data-ap-line="${line}"]`))
+        .concat(box(page, '[data-ap-wait] [data-ap-cancel]')),
     );
     expect(doing.bottom).toBeLessThanOrEqual(key.top);
     expect(key.bottom).toBeLessThanOrEqual(left.top);
@@ -81,13 +86,17 @@ describe('act look', () => {
     const page = await browser.open('/review.html?fails=timeout');
     await page.keyboard.press('y');
     await page.waitForSelector('[data-ap-wait] [data-ap-line="why"]');
-    const lines = await page.$$eval('[data-ap-wait] [data-ap-line]', (all) => all.map((e) => [e.getAttribute('data-ap-line'), e.textContent]));
+    const lines = await page.$$eval('[data-ap-wait] [data-ap-line]', (all) =>
+      all.map((e) => [e.getAttribute('data-ap-line'), e.textContent]),
+    );
     expect(lines).toEqual([
       ['why', 'The signature timed out.'],
       ['next', 'Try again, then touch your key when it blinks.'],
       ['program', 'operation timed out'],
     ]);
-    const [why, next, program] = await Promise.all(['why', 'next', 'program'].map((line) => box(page, `[data-ap-wait] [data-ap-line="${line}"]`)));
+    const [why, next, program] = await Promise.all(
+      ['why', 'next', 'program'].map((line) => box(page, `[data-ap-wait] [data-ap-line="${line}"]`)),
+    );
     expect(why.bottom).toBeLessThanOrEqual(next.top);
     expect(next.bottom).toBeLessThanOrEqual(program.top);
     const mono = await page.evaluate(() => {

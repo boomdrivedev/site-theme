@@ -94,7 +94,14 @@ describe('acts.json', () => {
   });
 
   test("the cursor's entry", () => {
-    expect(Object.fromEntries(Object.entries<{ key: string; also?: string[] }>(acts.cursor).map(([move, { key, also }]) => [move, [key, ...(also ?? [])]]))).toEqual({
+    expect(
+      Object.fromEntries(
+        Object.entries<{ key: string; also?: string[] }>(acts.cursor).map(([move, { key, also }]) => [
+          move,
+          [key, ...(also ?? [])],
+        ]),
+      ),
+    ).toEqual({
       previous: ['ArrowUp', 'k'],
       next: ['ArrowDown', 'j'],
       into: ['ArrowRight', 'l'],
@@ -149,7 +156,8 @@ describe('stylesheet lint', () => {
   });
 
   test('a stylesheet of tokens alone', () => {
-    const css = '/* 12px, #fff */\n[data-ap-note]:not([hidden]) {\n  padding: var(--ap-space-3) 0;\n  color: var(--ap-fg);\n  font-family: var(--ap-font-mono);\n  border: var(--ap-hairline) solid transparent;\n}\n';
+    const css =
+      '/* 12px, #fff */\n[data-ap-note]:not([hidden]) {\n  padding: var(--ap-space-3) 0;\n  color: var(--ap-fg);\n  font-family: var(--ap-font-mono);\n  border: var(--ap-hairline) solid transparent;\n}\n';
     expect(lintStylesheet(css, tokens)).toEqual([]);
   });
 });
@@ -166,7 +174,17 @@ describe('acts.css as written', () => {
 
   test('no import in the tokens', () => {
     expect(tokens).not.toMatch(/@import/);
-    const scale = ['--ap-space-1', '--ap-space-2', '--ap-space-3', '--ap-space-4', '--ap-space-5', '--ap-space-6', '--ap-text-xs', '--ap-text-sm', '--ap-hairline'];
+    const scale = [
+      '--ap-space-1',
+      '--ap-space-2',
+      '--ap-space-3',
+      '--ap-space-4',
+      '--ap-space-5',
+      '--ap-space-6',
+      '--ap-text-xs',
+      '--ap-text-sm',
+      '--ap-hairline',
+    ];
     const defined = definedTokens(tokens);
     for (const token of scale) expect(defined.has(token), token).toBe(true);
     const read = new Set(css.match(/--ap-(space|text)-[\w-]+|--ap-hairline/g));

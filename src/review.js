@@ -74,8 +74,7 @@ const siblings = (element) =>
 const scopeOf = (element) => (list() && element.closest('[data-ap-item]')) || review;
 const noteOf = (paragraph) =>
   scopeOf(paragraph).querySelector(`[data-ap-note="${CSS.escape(paragraph.dataset.apParagraph)}"]`);
-const paragraphOf = (note) =>
-  scopeOf(note).querySelector(`[data-ap-paragraph="${CSS.escape(note.dataset.apNote)}"]`);
+const paragraphOf = (note) => scopeOf(note).querySelector(`[data-ap-paragraph="${CSS.escape(note.dataset.apNote)}"]`);
 const boxOf = (note) => note.querySelector('textarea[name="words"]') ?? note.querySelector('textarea');
 
 // A paragraph's draft, kept in the tab's session storage under
@@ -234,7 +233,15 @@ function cancelWait() {
 }
 
 // A key's name as the sheet shows it: esc, ↵, an arrow, ⌘ or ctrl for Mod.
-const glyphs = { Enter: '↵', Escape: 'esc', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', ' ': 'space' };
+const glyphs = {
+  Enter: '↵',
+  Escape: 'esc',
+  ArrowUp: '↑',
+  ArrowDown: '↓',
+  ArrowLeft: '←',
+  ArrowRight: '→',
+  ' ': 'space',
+};
 const mac = /Mac|iPhone|iPad/.test(navigator.platform);
 const keyName = (key) =>
   key.startsWith('Mod+') ? `${mac ? '⌘' : 'ctrl '}${keyName(key.slice(4))}` : (glyphs[key] ?? key);

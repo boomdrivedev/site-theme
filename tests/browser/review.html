@@ -32,7 +32,8 @@
 
       const query = new URLSearchParams(location.search);
       const departs = query.get('departs');
-      const log = (window.toolLog = []);
+      const log = [];
+      window.toolLog = log;
       document.documentElement.dataset.theme = query.get('theme') ?? 'dark';
 
       const fill = (words, values) => words.replace(/\{(\w+)\}/g, (all, name) => values[name] ?? all);
