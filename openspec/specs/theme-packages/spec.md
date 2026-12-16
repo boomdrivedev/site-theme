@@ -22,8 +22,20 @@ no source of the crate.
 
 #### Scenario: The npm package's files
 
-- **WHEN** the packages check lists the files that bun would pack
+- **WHEN** the packages check lists the files that bun would pack from a copy of the tree, its manifest given a version as timber's npm projection gives one
 - **THEN** they hold each exported file and no `.rs` file
+
+### Requirement: The npm manifest names no version
+
+`package.json` SHALL name no version, not even `0.0.0`
+(`no-file-of-a-tree-carries-a-version`): timber's npm projection gives
+the package its version before it packs it, and a site takes the
+package from Git at a tag.
+
+#### Scenario: The npm manifest
+
+- **WHEN** the packages check reads `package.json`
+- **THEN** it has no `version` field
 
 ### Requirement: The crate gives the same files' bytes
 

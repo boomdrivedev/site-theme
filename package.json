@@ -1,6 +1,5 @@
 {
   "name": "@agentplot/site-theme",
-  "version": "0.1.0",
   "description": "The Boomdrive family's site theme: type and layout, the family bar and footer, the family list and the family diagram, for Starlight and plain Astro sites.",
   "license": "MIT OR Apache-2.0",
   "type": "module",

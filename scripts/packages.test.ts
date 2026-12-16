@@ -1,18 +1,49 @@
 // The packages' cases: each export of package.json resolves by the
 // package's own name to its file under src/, as a site's import resolves
-// it; the npm package holds each exported file and none of the crate's
-// source; and the gate runs the crate's check (specs/theme-packages).
+// it; the manifest names no version; the npm package holds each exported
+// file and none of the crate's source; and the gate runs the crate's
+// check (specs/theme-packages).
 
 import { describe, expect, test } from 'bun:test';
-import { existsSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, relative } from 'node:path';
 
 const repository = join(import.meta.dir, '..');
-const manifest = JSON.parse(readFileSync(join(repository, 'package.json'), 'utf8')) as {
+const fields = JSON.parse(readFileSync(join(repository, 'package.json'), 'utf8')) as Record<string, unknown>;
+const manifest = fields as {
   name: string;
   exports: Record<string, string>;
   scripts: Record<string, string>;
 };
+
+// The files bun packs from a copy of the tree, whose manifest is given a
+// version as timber's npm projection gives one before it packs: bun packs
+// no manifest that names none, and the tree's names none
+// (no-file-of-a-tree-carries-a-version). The copy holds each file that
+// git tracks or would track, as the tree holds it.
+function packed(): string[] {
+  const copy = mkdtempSync(join(tmpdir(), 'site-theme-pack-'));
+  try {
+    const listed = Bun.spawnSync(['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
+      cwd: repository,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    });
+    expect(listed.exitCode, listed.stderr.toString()).toBe(0);
+    for (const file of listed.stdout.toString().split('\0')) {
+      if (!file || !existsSync(join(repository, file))) continue;
+      mkdirSync(dirname(join(copy, file)), { recursive: true });
+      copyFileSync(join(repository, file), join(copy, file));
+    }
+    writeFileSync(join(copy, 'package.json'), JSON.stringify({ ...fields, version: '1.2.3' }, null, 2));
+    const pack = Bun.spawnSync(['bun', 'pm', 'pack', '--dry-run'], { cwd: copy, stdout: 'pipe', stderr: 'pipe' });
+    expect(pack.exitCode, pack.stderr.toString()).toBe(0);
+    return [...pack.stdout.toString().matchAll(/^packed\s+\S+\s+(.+)$/gm)].map(([, file]) => file.trim());
+  } finally {
+    rmSync(copy, { recursive: true, force: true });
+  }
+}
 
 // Each export the package gives, with its file under src/: those it gave
 // before the acts, then the acts' own.
@@ -50,10 +81,12 @@ describe('packages', () => {
     expect(existsSync(resolved)).toBe(true);
   });
 
+  test('package.json names no version', () => {
+    expect(Object.keys(fields)).not.toContain('version');
+  });
+
   test("the npm package's files", () => {
-    const pack = Bun.spawnSync(['bun', 'pm', 'pack', '--dry-run'], { cwd: repository, stdout: 'pipe', stderr: 'pipe' });
-    expect(pack.exitCode).toBe(0);
-    const files = [...pack.stdout.toString().matchAll(/^packed\s+\S+\s+(.+)$/gm)].map(([, file]) => file.trim());
+    const files = packed();
     for (const file of Object.values(exports)) expect(files).toContain(file);
     expect(files.filter((file) => file.endsWith('.rs'))).toEqual([]);
   });
