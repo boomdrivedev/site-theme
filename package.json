@@ -6,14 +6,7 @@
   "scripts": {
     "demo": "astro dev --root demo",
     "demo:build": "astro build --root demo",
-    "shots": "bun run demo/scripts/shots.ts",
-    "licenses": "bun run scripts/licenses.ts",
-    "specs": "OPENSPEC_TELEMETRY=0 OPENSPEC_NO_UPDATE_CHECK=1 openspec validate --specs --strict --no-interactive",
-    "changes": "sh scripts/check-changes.sh",
-    "test": "bun test ./scripts",
-    "browser": "bun test ./tests/browser",
-    "crate": "cargo test --locked && cargo package --locked --allow-dirty",
-    "check": "bun run licenses && bun run specs && bun run changes && bun run test && bun run crate && bun run demo:build && bun run browser"
+    "shots": "bun run demo/scripts/shots.ts"
   },
   "repository": {
     "type": "git",

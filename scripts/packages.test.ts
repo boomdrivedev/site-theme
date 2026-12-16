@@ -2,7 +2,8 @@
 // package's own name to its file under src/, as a site's import resolves
 // it; the manifest names no version; the npm package holds each exported
 // file and none of the crate's source; and the gate runs the crate's
-// check (specs/theme-packages).
+// static checks alone, while its test task packs it
+// (specs/theme-packages).
 
 import { describe, expect, test } from 'bun:test';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -14,8 +15,18 @@ const fields = JSON.parse(readFileSync(join(repository, 'package.json'), 'utf8')
 const manifest = fields as {
   name: string;
   exports: Record<string, string>;
-  scripts: Record<string, string>;
 };
+const read = (path: string) => readFileSync(join(repository, path), 'utf8');
+
+type Task = { command?: string; script?: string; tags?: string[] };
+// The tasks a project's moon.yml declares, and the names of those that
+// carry `tag`, in order.
+const tasks = (path: string) => (Bun.YAML.parse(read(path)) as { tasks: Record<string, Task> }).tasks;
+const tagged = (all: Record<string, Task>, tag: string) =>
+  Object.entries(all)
+    .filter(([, task]) => task.tags?.includes(tag))
+    .map(([name]) => name)
+    .sort();
 
 // The files bun packs from a copy of the tree, whose manifest is given a
 // version as timber's npm projection gives one before it packs: bun packs
@@ -91,10 +102,18 @@ describe('packages', () => {
     expect(files.filter((file) => file.endsWith('.rs'))).toEqual([]);
   });
 
-  test("the gate runs the crate's check", () => {
-    expect(manifest.scripts.crate).toBe('cargo test --locked && cargo package --locked --allow-dirty');
-    expect(manifest.scripts.check.split('&&').map((step) => step.trim())).toEqual(
-      ['licenses', 'specs', 'changes', 'test', 'crate', 'demo:build', 'browser'].map((script) => `bun run ${script}`),
-    );
+  test("the gate runs the crate's static checks alone, and its test task packs it", () => {
+    const policy = Bun.TOML.parse(read('.config/sluice.toml')) as {
+      tests: { runner: string };
+      branches: Record<string, { required: string[] }>;
+    };
+    expect(policy.tests.runner).toBe('moon');
+    expect(Object.keys(policy.branches).sort()).toEqual(['bolt/*', 'main']);
+    for (const branch of Object.values(policy.branches)) expect(branch.required).toEqual(['#check-static']);
+
+    const crate = tasks('crate/moon.yml');
+    expect(tagged(crate, 'check-static')).toEqual(['format', 'lint', 'typecheck']);
+    expect(crate.test.script).toBe('cargo test --locked --offline && cargo package --locked --offline --allow-dirty');
+    expect(tagged(tasks('moon.yml'), 'check-static')).toEqual(['format', 'licenses', 'lint', 'typecheck']);
   });
 });

@@ -80,11 +80,12 @@ the page has a list, and that `?` shows each key with its label.
 
 ### Requirement: site-theme's suite runs each act's test
 
-`bun run browser`, in `bun run check`, SHALL serve the reference review
-and list with the theme's files side by side, as a tool serves them, and
-run each act's test against them in the Chromium that devenv.nix pins.
+`package:test`, the package's test task, SHALL serve the reference
+review and list with the theme's files side by side, as a tool serves
+them, and run each act's test against them in the Chromium that
+devenv.nix pins.
 
 #### Scenario: The browser check
 
-- **WHEN** `bun run browser` runs in the devenv shell
+- **WHEN** `package:test` runs in the devenv shell
 - **THEN** each act's test passes against the reference page, and each test of a departing page throws as its scenario says

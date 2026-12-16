@@ -1,16 +1,19 @@
-# sluice gates every merge into a bolt and onto main with `bun run check`,
-# in the package's devenv shell: the licence of each dependency that bun
-# installed (`bun run licenses`, a-tools-dependencies-leave-its-license-free),
-# the specs under openspec/ (`bun run specs`), each open change and that it
-# archives cleanly (`bun run changes`), the checks' own cases
-# (`bun run test`), and the demo's build (`bun run demo:build`), the one
-# build the package has. main and the bolts
-# live on GitHub: every round fetches them from origin and forms on what it
-# holds, and a landing is a leased push as the host's [forge] app. crew
-# makes each bolt there with `sluice branch create`.
+# sluice gates every merge into a bolt and onto main on the checks moon
+# tags, in the package's devenv shell. Every branch requires the tasks
+# tagged check-static alone, for the projects a candidate affects: each
+# project's format, lint and typecheck, and package:licenses
+# (a-tools-dependencies-leave-its-license-free). No test, and no build,
+# runs in any gate of a boomdrive kit. The user, 2026-12-03, through
+# afterthought-design and boomdrive-design: "We still want Crew, Flume,
+# and Sluice running but we do not want the slow tests running anywhere."
+# So the package's checks' cases and browser tests, package:test, and the
+# crate's tests and packing, crate:test, carry check-fast alone, for
+# agents and people to run by hand (.moon/workspace.yml). main and the
+# bolts live on GitHub: every round fetches them from origin and forms on
+# what it holds, and a landing is a leased push as the host's [forge] app.
+# crew makes each bolt there with `sluice branch create`.
 [tests]
-runner = "command"
-command = "bun run check"
+runner = "moon"
 toolchain = ["devenv", "print-dev-env"]
 
 # The one signer whose runs the gates count: deneb, where the sessions run
@@ -22,7 +25,7 @@ toolchain = ["devenv", "print-dev-env"]
 ssh = "deneb ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHGx/Ip3yodP/Rg3DdMAjJXoYuBmMxTLpPrka3ei69M/ sluice deneb"
 
 [branches."bolt/*"]
-required = ["bun run check"]
+required = ["#check-static"]
 trust = ["sessions"]
 parallel = 4
 batch = false
@@ -31,7 +34,7 @@ timeout = "15m"
 remote = "origin"
 
 [branches.main]
-required = ["bun run check"]
+required = ["#check-static"]
 trust = ["sessions"]
 parallel = 2
 batch = false

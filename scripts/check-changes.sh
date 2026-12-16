@@ -7,14 +7,14 @@
 # passes openspec validate --strict.
 # OpenSpec's archive checks the specs it rebuilds without --strict, so a
 # warning it lets through, such as a new capability's placeholder
-# Purpose, fails here, as `bun run specs` would fail it once the change
+# Purpose, fails here, as package:specs would fail it once the change
 # is archived. Each change is applied alone to the tree's specs, as it
 # archives at its own merge, and a spec it leaves as it was is
-# `bun run specs`' to check. A task left unchecked fails nothing, since a
+# package:specs' to check. A task left unchecked fails nothing, since a
 # change is open while its tasks are worked. A change that fails is
 # named, with OpenSpec's words. staging-lib's check-changes.sh, itself
-# rollway's, is the pattern this one copies; `bun run changes` runs it,
-# in the gate's `bun run check`.
+# rollway's, is the pattern this one copies; package:changes runs it
+# (moon.yml).
 #
 #   sh scripts/check-changes.sh [<root>]
 #

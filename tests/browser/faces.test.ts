@@ -1,8 +1,8 @@
 // The family's faces on a site that takes the theme: the demo's plain page
 // for boomdrive, built from base.css, the bar and the diagram, loads each
 // face that fonts.css imports (specs/act-look, "A family site keeps its
-// faces"). It reads demo/dist, so `bun run check` runs it after
-// `bun run demo:build`.
+// faces"). It reads demo/dist, so package:test runs it after
+// package:build.
 
 import { describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { session } from './serve';
