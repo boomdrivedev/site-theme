@@ -284,3 +284,62 @@ describe('review keys: sheet', () => {
     expect(await marked(page)).toEqual(['¶3']);
   });
 });
+
+// Each control's tooltip, by its act, or as cancel or save.
+const tooltips = (page: Page) =>
+  page.$$eval('[data-ap-act], [data-ap-cancel], [data-ap-note] button', (all) =>
+    Object.fromEntries(
+      all.map((e) => [
+        e.getAttribute('data-ap-act') ?? (e.hasAttribute('data-ap-cancel') ? 'cancel' : 'save'),
+        e.getAttribute('title'),
+      ]),
+    ),
+  );
+
+// Whether the page marks ⌘ or Ctrl held.
+const held = (page: Page) => page.evaluate(() => document.documentElement.hasAttribute('data-ap-mod'));
+
+describe('review keys: where a key is found', () => {
+  test("each control's tooltip", async () => {
+    const page = await browser.open('/review.html');
+    const mod = (await page.evaluate(() => /Mac|iPhone|iPad/.test(navigator.platform))) ? '⌘' : 'ctrl ';
+    expect(await tooltips(page)).toMatchObject({
+      send: `Send notes · ${mod}↵`,
+      accept: 'Accept · y',
+      'send-back': 'Send back · b',
+      drop: 'Drop · d',
+      save: `Save · ${mod}↵`,
+    });
+    await page.keyboard.press('y');
+    await page.waitForSelector('[data-ap-wait] [data-ap-cancel]');
+    expect((await tooltips(page)).cancel).toBe('Cancel · esc');
+  });
+
+  test('a tooltip the page writes itself', async () => {
+    const page = await browser.open('/review.html?departs=tooltip');
+    expect((await tooltips(page)).accept).toBe('Accept (y)');
+  });
+
+  test('⌘ or Ctrl held', async () => {
+    const page = await browser.open('/review.html');
+    expect(await held(page)).toBe(false);
+    for (const key of ['Control', 'Meta']) {
+      await page.keyboard.down(key);
+      expect(await held(page)).toBe(true);
+      await page.keyboard.up(key);
+      expect(await held(page)).toBe(false);
+    }
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('Say');
+    await page.keyboard.down('Control');
+    expect(await held(page)).toBe(true);
+    await page.keyboard.up('Control');
+    expect(await held(page)).toBe(false);
+    expect(await page.locator('form[data-ap-note="1"] textarea').inputValue()).toBe('Say');
+    await page.keyboard.down('Control');
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    expect(await held(page)).toBe(false);
+    await page.keyboard.up('Control');
+    expect(await toolLog(page)).toEqual([]);
+  });
+});

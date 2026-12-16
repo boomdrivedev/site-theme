@@ -32,6 +32,11 @@
 // The cursor's keys key shows a sheet of every key, <dialog data-ap-keys>,
 // each with its label from acts.json; Escape closes it, and the cursor is
 // where it was.
+//
+// A control's key is found in three places: the control's tooltip names
+// it, as "Accept · y", the sheet lists it, and the control shows it only
+// while the person holds ⌘ or Ctrl, when the script marks the page's root
+// data-ap-mod (every-move-has-a-key-shown-on-its-control).
 import acts from './acts.json' with { type: 'json' };
 
 // The name of the key an event gives, as acts.json writes it: Mod+ and the
@@ -263,6 +268,34 @@ const mac = /Mac|iPhone|iPad/.test(navigator.platform);
 const keyName = (key) =>
   key.startsWith('Mod+') ? `${mac ? '⌘' : 'ctrl '}${keyName(key.slice(4))}` : (glyphs[key] ?? key);
 
+// Each control of the acts, with its entry in acts.json: an act's
+// control, a wait's Cancel, and a note's save.
+const controls = [
+  ['[data-ap-act]', (control) => Object.hasOwn(acts.acts, control.dataset.apAct) && acts.acts[control.dataset.apAct]],
+  ['[data-ap-cancel]', () => acts.wait.cancel],
+  ['[data-ap-note] button:not([type="button"], [type="reset"])', () => acts.acts.note.save],
+];
+
+// Gives each control its tooltip, its label and its key, as "Accept · y":
+// the key as the control's <kbd> names it, or as the sheet does where it
+// holds none. A tooltip the page writes itself is kept.
+function nameKeys() {
+  for (const [selector, entryOf] of controls) {
+    for (const control of review.querySelectorAll(selector)) {
+      const entry = entryOf(control);
+      if (!entry || control.hasAttribute('title')) continue;
+      const key = control.querySelector('kbd')?.textContent.trim() || keyName(entry.key);
+      control.setAttribute('title', `${entry.label} · ${key}`);
+    }
+  }
+}
+
+// While the person holds ⌘ or Ctrl, the page's root carries data-ap-mod,
+// and acts.css shows each control's key; it is gone once they let go, or
+// once the page loses the focus, where no key goes up.
+const hold = (held) => document.documentElement.toggleAttribute('data-ap-mod', held);
+const onModifier = (event) => hold(event.metaKey || event.ctrlKey);
+
 function element(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
   for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
@@ -353,8 +386,13 @@ function start() {
   if (!review) return false;
   mark(first(), { focus: false });
   restoreDrafts();
+  nameKeys();
   new MutationObserver(onState).observe(review, { subtree: true, attributeFilter: ['data-ap-state'] });
+  new MutationObserver(nameKeys).observe(review, { subtree: true, childList: true });
   document.addEventListener('keydown', onKey);
+  window.addEventListener('keydown', onModifier, { capture: true });
+  window.addEventListener('keyup', onModifier, { capture: true });
+  window.addEventListener('blur', () => hold(false));
   return true;
 }
 

@@ -147,6 +147,30 @@ the wait's Cancel.
 - **WHEN** the reference review's accept waits and the person presses Escape
 - **THEN** the wait's Cancel was activated, and the wait is gone
 
+### Requirement: Each control names its key, and the page marks ⌘ or Ctrl held
+
+The script SHALL give each control of an act with no tooltip of the
+page's own the tooltip "<label> · <key>", its label from `acts.json` and
+its key as its `<kbd>` names it, as "Accept · y". While the person holds
+⌘ or Ctrl, it SHALL mark the page's root `data-ap-mod`, and SHALL remove
+the mark once they let go or the page loses the focus
+(`every-move-has-a-key-shown-on-its-control`).
+
+#### Scenario: Each control's tooltip
+
+- **WHEN** the reference review loads, and its accept waits
+- **THEN** its answers read "Accept · y", "Send back · b" and "Drop · d", its send "Send notes" and each note's save "Save" with Mod+Enter as their `<kbd>` names it, and its Cancel "Cancel · esc"
+
+#### Scenario: A tooltip the page writes
+
+- **WHEN** the reference review is drawn with its accept's own tooltip, "Accept (y)"
+- **THEN** the accept's tooltip reads "Accept (y)"
+
+#### Scenario: ⌘ or Ctrl held
+
+- **WHEN** the person holds Control and lets it go, holds Meta and lets it go, then holds Control in a note's box, and then the page loses the focus
+- **THEN** the page's root has `data-ap-mod` while each is held and not once it is let go or the focus is lost, the box keeps its words, and no act is activated
+
 ### Requirement: ? shows every key
 
 `?` SHALL show a sheet of every key that the review takes, each with its
