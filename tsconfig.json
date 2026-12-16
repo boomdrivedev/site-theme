@@ -1,0 +1,7 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "src", "scripts", "tests", "demo/scripts"],
+  "compilerOptions": {
+    "types": ["bun"]
+  }
+}

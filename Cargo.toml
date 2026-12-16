@@ -1,9 +1,10 @@
 # The theme's files for a tool that serves its own page, as a crate: the
-# same bytes the npm package gives, by include_str! from src/, so a page
-# drawn in HTML by a Rust tool takes each act's look, words, keys and
-# browser test from the one place every page takes them. It names no
-# version (no-file-of-a-tree-carries-a-version), and depends on no crate.
-# `bun run crate` tests it and packs it as Cargo packs it.
+# same bytes the npm package gives, which crate/lib.rs takes from src/ by
+# include_str!, so a page drawn in HTML by a Rust tool takes each act's
+# look, words, keys and browser test from the one place every page takes
+# them. It names no version (no-file-of-a-tree-carries-a-version), and
+# depends on no crate. It is moon's project crate (crate/moon.yml), whose
+# test task tests it and packs it as Cargo packs it.
 [package]
 name = "site-theme"
 edition = "2024"

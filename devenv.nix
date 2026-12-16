@@ -1,7 +1,55 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 let
-  # OpenSpec, which `bun run specs` and `bun run changes` validate with and
+  # proto from its own release build: nixpkgs trails it by minor versions or
+  # more. Linux takes the static musl build, so no loader needs patching.
+  proto =
+    let
+      version = "0.63.1";
+      system = pkgs.stdenv.hostPlatform.system;
+      target =
+        {
+          aarch64-darwin = "aarch64-apple-darwin";
+          x86_64-darwin = "x86_64-apple-darwin";
+          aarch64-linux = "aarch64-unknown-linux-musl";
+          x86_64-linux = "x86_64-unknown-linux-musl";
+        }
+        .${system} or (throw "proto ${version}: no release build for ${system}");
+      hashes = {
+        aarch64-apple-darwin = "8bfde4c862381eeb6e82d0858bb6215732cbd1e384e4eae45da8fa08095e0ffd";
+        x86_64-apple-darwin = "aaaff78c7125de1b765f00177f35da75ee16fb1363e07632ace27213ff5d893b";
+        aarch64-unknown-linux-musl = "111f5b6a38d3979ebafbc095c8d91ef69c99d1f018addb3582179d4ab91b3441";
+        x86_64-unknown-linux-musl = "8596b98ccd833d1203e71931ba25e866d3239f9d3859c922a035a7b830f29d17";
+      };
+    in
+    pkgs.stdenvNoCC.mkDerivation {
+      pname = "proto";
+      inherit version;
+      src = pkgs.fetchurl {
+        url = "https://github.com/moonrepo/proto/releases/download/v${version}/proto_cli-${target}.tar.xz";
+        sha256 = hashes.${target};
+      };
+      sourceRoot = "proto_cli-${target}";
+      installPhase = ''
+        runHook preInstall
+        install -Dm755 -t $out/bin proto proto-shim
+        runHook postInstall
+      '';
+    };
+
+  # moon, the one application tool .prototools pins, on PATH. proto's home
+  # is this repository's, in the git common dir so every worktree shares
+  # it, and only this repository's pins are read.
+  protoHome = ''
+    PROTO_HOME="$(${lib.getExe pkgs.git} rev-parse --path-format=absolute --git-common-dir)/proto"
+    export PROTO_HOME
+  '';
+  activate = ''
+    ${protoHome}
+    eval "$(${proto}/bin/proto activate bash --export --no-bin --config-mode upwards 2>/dev/null)"
+  '';
+
+  # OpenSpec, which package:specs and package:changes validate with and
   # flume's change stages run: the release the family's kits pin, built as
   # nixpkgs builds its older one. Bump the version, then each hash from the
   # mismatch the build reports.
@@ -25,20 +73,26 @@ let
   );
 
   # Biome, which formats and lints the package's TypeScript, JavaScript,
-  # JSON and CSS by biome.json: nixpkgs' build, pinned by devenv.lock and
-  # asserted to be the version biome.json's schema names, so every host
-  # that runs a check runs the same.
+  # JSON and CSS by biome.json (package:format, package:lint): nixpkgs'
+  # build, pinned by devenv.lock and asserted to be the version biome.json's
+  # schema names, so every host that runs a check runs the same.
   biome =
     assert pkgs.biome.version == "2.5.13";
     pkgs.biome;
 in
 {
-  # Every tool the package and its demo run is declared here, never assumed
-  # on the machine.
+  # Every tool the package, the crate and the demo run is declared here,
+  # never assumed on the machine: the system tools are this file's, pinned
+  # by devenv.lock, and moon is .prototools', installed by the
+  # site-theme:proto:install task on entering the shell and activated by
+  # enterShell. Every moon command in this repository runs inside
+  # `devenv shell`.
   packages = [
+    pkgs.git
+    proto
     pkgs.bun
-    # The demo's screenshots: Playwright and the one browser it drives, from
-    # Nix, the version package.json pins.
+    # The browser tests and the demo's screenshots: Playwright and the one
+    # browser it drives, from Nix, the version package.json pins.
     pkgs.playwright-test
     # The specs and changes under openspec/: the release pinned above, never
     # the host's.
@@ -48,15 +102,14 @@ in
 
   env.PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers-chromium}";
 
-  # The crate (Cargo.toml), which `bun run crate` tests and packs: one Rust
-  # release, by its exact version, from the rust-overlay input in
-  # devenv.yaml, never the host's. Bump the version to one the locked
-  # overlay holds (`devenv update rust-overlay` moves it).
+  # The crate (Cargo.toml, crate/moon.yml): one Rust release, by its exact
+  # version, from the rust-overlay input in devenv.yaml, never the host's,
+  # with rustfmt and clippy for its format and lint. Bump the version to one
+  # the locked overlay holds (`devenv update rust-overlay` moves it).
   languages.rust = {
     enable = true;
     channel = "stable";
     version = "1.100.1";
-    # rustfmt and clippy for the crate's format and lint.
     components = [
       "rustc"
       "cargo"
@@ -78,7 +131,43 @@ in
     '';
   };
 
+  # moon's task archives (.moon/cache/outputs) are a link into the git common
+  # dir, so every worktree shares them. The rest of .moon/cache records the
+  # checkout's absolute paths and stays its own.
   enterShell = ''
+    if _moon_root="$(git rev-parse --show-toplevel 2>/dev/null)" &&
+      _moon_common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"; then
+      _moon_cache="$_moon_root/.moon/cache"
+      [ -L "$_moon_cache" ] && rm -f "$_moon_cache"
+      mkdir -p "$_moon_common/moon-outputs" "$_moon_cache"
+      if [ ! -L "$_moon_cache/outputs" ]; then
+        rm -rf "$_moon_cache/outputs"
+        ln -s "$_moon_common/moon-outputs" "$_moon_cache/outputs"
+      fi
+      # moon puts $MOON_HOME/bin on every task's PATH too: this repository's,
+      # beside proto's, so no moon of the user's runs in a task.
+      MOON_HOME="$_moon_common/moon-home"
+      export MOON_HOME
+    fi
+    unset _moon_root _moon_common _moon_cache
+    # proto's tools are installed by the task below, never here: sluice
+    # sources this inside its executor.
+    ${activate}
+    # The package's dependencies, for the demo, where none are installed;
+    # each moon task that reads them installs them first (package:install).
     [ -d node_modules ] || bun install --frozen-lockfile 2>/dev/null || bun install
   '';
+
+  # The versions .prototools lists, installed on entering the shell, before
+  # enterShell activates them. A task, not part of enterShell: the script
+  # `devenv print-dev-env` prints holds enterShell and none of the tasks, so
+  # a check run sourcing it never installs.
+  tasks."site-theme:proto:install" = {
+    exec = ''
+      cd "$(${lib.getExe pkgs.git} rev-parse --show-toplevel)"
+      ${protoHome}
+      ${proto}/bin/proto install --config-mode upwards
+    '';
+    before = [ "devenv:enterShell" ];
+  };
 }

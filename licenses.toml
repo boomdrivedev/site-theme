@@ -26,6 +26,10 @@ allow = [
   # argparse, a port of Python's, which js-yaml takes: the Python
   # licence, permissive.
   "Python-2.0",
+  # tslib, which @astrojs/check's language server takes for the
+  # typecheck: the zero-clause BSD licence, permissive, with no condition
+  # at all.
+  "0BSD",
 ]
 
 # Each exception allows its licences to the packages it names alone, so a
