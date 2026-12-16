@@ -102,6 +102,13 @@ named. The script that 0002 chose is now `package:licenses`.
 
 - A merge no longer runs the browser tests or packs the crate. An agent
   runs `moon run ':#check-fast'` before it submits.
+- sluice reads a branch's policy at the branch's revision
+  (`a-branchs-policy-is-one-toml-file-read-at-the-branchs-revision`).
+  The bolt that takes this change, and main when the bolt lands, still
+  require `bun run check` until the change is on them. So package.json
+  keeps a `check` script, `moon run ':#check-static'`, and those gates
+  run the same static checks as this policy. Once main's policy names
+  moon, no gate runs the script, and a later change can remove it.
 - Biome's recommended lints warn about non-null assertions and `any` in
   the checks and the tests. The lint task fails on an error alone, as
   Biome's does by default.

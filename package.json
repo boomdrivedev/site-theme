@@ -6,7 +6,8 @@
   "scripts": {
     "demo": "astro dev --root demo",
     "demo:build": "astro build --root demo",
-    "shots": "bun run demo/scripts/shots.ts"
+    "shots": "bun run demo/scripts/shots.ts",
+    "check": "moon run ':#check-static'"
   },
   "repository": {
     "type": "git",

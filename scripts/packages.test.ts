@@ -15,6 +15,7 @@ const fields = JSON.parse(readFileSync(join(repository, 'package.json'), 'utf8')
 const manifest = fields as {
   name: string;
   exports: Record<string, string>;
+  scripts: Record<string, string>;
 };
 const read = (path: string) => readFileSync(join(repository, path), 'utf8');
 
@@ -115,5 +116,8 @@ describe('packages', () => {
     expect(tagged(crate, 'check-static')).toEqual(['format', 'lint', 'typecheck']);
     expect(crate.test.script).toBe('cargo test --locked --offline && cargo package --locked --offline --allow-dirty');
     expect(tagged(tasks('moon.yml'), 'check-static')).toEqual(['format', 'licenses', 'lint', 'typecheck']);
+    // A gate whose policy, at its branch's revision, still names
+    // `bun run check` runs the same static tasks (docs/adr/0005).
+    expect(manifest.scripts.check).toBe("moon run ':#check-static'");
   });
 });

@@ -11,7 +11,10 @@
 # agents and people to run by hand (.moon/workspace.yml). main and the
 # bolts live on GitHub: every round fetches them from origin and forms on
 # what it holds, and a landing is a leased push as the host's [forge] app.
-# crew makes each bolt there with `sluice branch create`.
+# crew makes each bolt there with `sluice branch create`. sluice reads a
+# branch's policy at the branch's revision, so a branch whose policy still
+# requires `bun run check` gates a merge with package.json's check
+# script, which runs the same check-static tasks (docs/adr/0005).
 [tests]
 runner = "moon"
 toolchain = ["devenv", "print-dev-env"]
