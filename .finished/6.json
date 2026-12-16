@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 6,
+  "branch": "bolt/site-theme-gives-each-act-its-look",
+  "head": "8b0d348ec55154fc830bb7330eb83782c4877d9a",
+  "from": {
+    "agent": "main",
+    "worktree": "main",
+    "head": "main",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-15T20:05:39Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "f773aad80ef178e31965ade43da50a216a8deed9",
+    "on": "ad6232b755879feb324b9c35c3e144660baaccae",
+    "submissions": [
+      6
+    ]
+  },
+  "result": "passed",
+  "landed_as": "dd0b3d9f7f6379950043f5326a0a156ab8551909",
+  "drive": "32eaa027-ca86-8bc8-aaa8-f77481c0a7c1",
+  "under_test_ms": 27000,
+  "span": "00-61d385474560500917bf952495acd2f4-cee57065d895d03c-01"
+}

@@ -1,0 +1,23 @@
+{
+  "schema": "sluice/branch@1",
+  "branch": "bolt/site-theme-gives-each-act-its-look",
+  "log": "sluice/log@1",
+  "base": "722a2f34b73afc83dcb8c30703ee378f8190d8d6",
+  "verified": true,
+  "covered_by": {
+    "at": "722a2f34b73afc83dcb8c30703ee378f8190d8d6",
+    "result": "passed",
+    "ran": 5,
+    "replayed": 0
+  },
+  "window": 4,
+  "next_place": 7,
+  "next_candidate": 6,
+  "candidates": [],
+  "landing": null,
+  "release": [],
+  "outbox": [],
+  "lead": "deneb",
+  "landed": "722a2f34b73afc83dcb8c30703ee378f8190d8d6",
+  "kept": "2026-12-16T01:39:26Z"
+}

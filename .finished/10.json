@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 10,
+  "branch": "bolt/site-theme-gives-each-act-its-look",
+  "head": "7366e6ecab3f15869064efa96e2fd2a7bdece9cd",
+  "from": {
+    "agent": "fix/site-theme-gives-each-act-its-look--each-key-shows-only-while-the-modifier-is-held",
+    "worktree": "fix/site-theme-gives-each-act-its-look--each-key-shows-only-while-the-modifier-is-held",
+    "path": "/Users/chuck/.local/share/flume/places/9404f323f1a0/fix--site-theme-gives-each-act-its-look--each-key-shows-only-while-the-modifier-is-held",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-16T01:38:40Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "95302231c99c11656dc5934130b4b7dc9d199593",
+    "on": "2a6f9b6f6d9a379be204eba770c126b223c97bb8",
+    "submissions": [
+      10
+    ]
+  },
+  "result": "passed",
+  "landed_as": "722a2f34b73afc83dcb8c30703ee378f8190d8d6",
+  "drive": "32eaa027-ca86-8bc8-aaa8-f77481c0a7c1",
+  "under_test_ms": 21000,
+  "span": "00-1e6c1e749d4d5e19741a796d4707055c-e22470c8bf87cbe6-01"
+}
