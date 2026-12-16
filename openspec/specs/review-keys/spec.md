@@ -83,17 +83,42 @@ the focus there. A saved note SHALL leave no draft behind.
 - **WHEN** a note's box holds "Say which key" and the person presses Control+Enter
 - **THEN** the page has the note's form submitted with "Say which key", the box is closed, the cursor and the focus are on its paragraph, and a reload shows no draft for it
 
-### Requirement: Escape keeps the note as a draft through a reload
+### Requirement: Escape keeps the note as a draft through a reload and closing the tab
 
 In a note's box, Escape SHALL close the box, keep its words on its
-paragraph as a draft and put the cursor back there. A reload SHALL keep
-the draft, and Enter SHALL open it again with its words
+paragraph as a draft and put the cursor back there. The script SHALL keep
+the draft in the browser's local storage, keyed by the page's path and
+the paragraph, so a reload and a tab closed and opened again keep it, and
+Enter SHALL open it again with its words
 (`no-page-loses-what-a-person-has-typed`).
 
 #### Scenario: A draft through a reload
 
 - **WHEN** the person types "Too long" in paragraph 3's note, presses Escape, reloads the page, marks paragraph 3 and presses Enter
 - **THEN** paragraph 3 showed a draft after the Escape and after the reload, and its box opens holding "Too long"
+
+#### Scenario: A draft through closing the tab
+
+- **WHEN** the person types "Too long" in paragraph 3's note, presses Escape, closes the tab, opens the page again in a new tab, marks paragraph 3, presses Enter, then Control+Enter
+- **THEN** paragraph 3 showed a draft in the new tab, its box opened holding "Too long", and once the page marked the note saved no draft is kept, in the tab or in a tab opened after it
+
+### Requirement: Sending the notes drops each draft
+
+Once the page marks its control for sending the notes
+`data-ap-state="sent"`, the script SHALL remove the draft of each of the
+page's paragraphs, its mark and what the browser keeps of it, and a page
+drawn with that control already marked sent SHALL keep none. A send the
+page marks `failed` SHALL keep each draft.
+
+#### Scenario: Sending the notes drops each draft
+
+- **WHEN** the person keeps drafts on paragraphs 2 and 3, presses Control+Enter outside a text field, and the page marks its send control sent
+- **THEN** neither paragraph shows a draft, the browser keeps none, and a tab opened after it shows none
+
+#### Scenario: A send that fails keeps each draft
+
+- **WHEN** the person keeps a draft on paragraph 3, presses Control+Enter outside a text field, and the page marks its send control failed
+- **THEN** paragraph 3 still shows its draft, and a tab opened after it shows it too
 
 ### Requirement: y, b and d answer the round, and Mod+Enter sends the notes
 

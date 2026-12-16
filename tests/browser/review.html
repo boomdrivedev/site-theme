@@ -4,8 +4,9 @@
   markup of the README's table, the look of acts.css alone and the keys of
   review.js, each served beside acts.json under theme/ as a tool serves
   them from the crate. Its own script stands for the tool: it draws the
-  review with the words of acts.json, saves a note in place, and on an
-  answer shows the wait for a key, counts down, cancels, or fails.
+  review with the words of acts.json, saves a note and sends the notes in
+  place, and on an answer shows the wait for a key, counts down, cancels,
+  or fails.
 
   The query draws the variants that the browser check opens:
     list                   the reference list of two items
@@ -109,16 +110,26 @@
         for (const name of ['send', 'accept', 'send-back', 'drop']) {
           const act = acts.acts[name];
           const button = el('button', { type: 'button', 'data-ap-act': name }, act.label, ' ', kbd(act.key));
-          button.addEventListener('click', () => (name === 'send' ? send(box) : answer(box, name)));
+          button.addEventListener('click', () => (name === 'send' ? send(box, button) : answer(box, name)));
           box.append(button);
         }
         return box;
       }
 
-      function send(box) {
+      // Sends the notes, as a tool's handler does, and marks the send's
+      // control sent or failed once the request has answered.
+      function send(box, button) {
         log.push('send');
         box.querySelector('[data-ap-refusal]')?.remove();
-        if (query.get('fails') === 'not-sent') box.append(refusal(acts.acts.send.fails['not-sent']));
+        delete button.dataset.apState;
+        setTimeout(() => {
+          if (query.get('fails') === 'not-sent') {
+            button.dataset.apState = 'failed';
+            box.append(refusal(acts.acts.send.fails['not-sent']));
+          } else {
+            button.dataset.apState = 'sent';
+          }
+        }, 50);
       }
 
       // The wait for the key that signs an answer: what to do, the key's
