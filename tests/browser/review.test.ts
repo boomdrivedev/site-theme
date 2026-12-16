@@ -94,6 +94,19 @@ const focused = (page: Page) =>
 const hasDraft = (page: Page, n: number) =>
   page.$eval(`[data-ap-paragraph="${n}"]`, (e) => e.hasAttribute('data-ap-draft'));
 
+// Each draft the browser keeps in its local storage, by its key.
+const storedDrafts = (page: Page) =>
+  page.evaluate(() => Object.fromEntries(Object.entries(localStorage).filter(([key]) => key.startsWith('ap-draft:'))));
+
+// Walks down `down` paragraphs from the marked one, types a note there and
+// closes its box with Escape, keeping the words as a draft.
+async function draft(page: Page, down: number, words: string) {
+  for (let i = 0; i < down; i += 1) await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type(words);
+  await page.keyboard.press('Escape');
+}
+
 describe('review keys: notes', () => {
   test('opening a note', async () => {
     const page = await browser.open('/review.html');
@@ -146,6 +159,27 @@ describe('review keys: notes', () => {
     expect(await toolLog(page)).toEqual([]);
   });
 
+  test('a draft through closing the tab', async () => {
+    let page = await browser.open('/review.html');
+    await draft(page, 2, 'Too long');
+    expect(await storedDrafts(page)).toEqual({ 'ap-draft:/review.html::3': 'Too long' });
+    page = await browser.reopen(page);
+    expect(await hasDraft(page, 3)).toBe(true);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    expect(await focused(page)).toBe('box 3');
+    expect(await page.locator('form[data-ap-note="3"] textarea').inputValue()).toBe('Too long');
+    await page.keyboard.press('Control+Enter');
+    expect(await toolLog(page)).toEqual(['note ¶3: Too long']);
+    await page.waitForSelector('form[data-ap-note="3"][data-ap-state="saved"]', { state: 'attached' });
+    expect(await hasDraft(page, 3)).toBe(false);
+    expect(await storedDrafts(page)).toEqual({});
+    page = await browser.reopen(page);
+    expect(await hasDraft(page, 3)).toBe(false);
+    expect(await page.locator('form[data-ap-note="3"] textarea').inputValue()).toBe('');
+  });
+
   test("a letter typed in a note's box", async () => {
     const page = await browser.open('/review.html');
     await page.keyboard.press('Enter');
@@ -168,6 +202,30 @@ describe('review keys: answers', () => {
     const page = await browser.open('/review.html');
     await page.keyboard.press('ControlOrMeta+Enter');
     expect(await toolLog(page)).toEqual(['send']);
+  });
+
+  test('sending the notes drops each draft', async () => {
+    let page = await browser.open('/review.html');
+    await draft(page, 1, 'Say which key');
+    await draft(page, 1, 'Too long');
+    expect(Object.keys(await storedDrafts(page))).toHaveLength(2);
+    await page.keyboard.press('ControlOrMeta+Enter');
+    expect(await toolLog(page)).toEqual(['send']);
+    await page.waitForSelector('[data-ap-act="send"][data-ap-state="sent"]', { state: 'attached' });
+    expect([await hasDraft(page, 2), await hasDraft(page, 3)]).toEqual([false, false]);
+    expect(await storedDrafts(page)).toEqual({});
+    page = await browser.reopen(page);
+    expect([await hasDraft(page, 2), await hasDraft(page, 3)]).toEqual([false, false]);
+  });
+
+  test('a send that fails keeps each draft', async () => {
+    let page = await browser.open('/review.html?fails=not-sent');
+    await draft(page, 2, 'Too long');
+    await page.keyboard.press('ControlOrMeta+Enter');
+    await page.waitForSelector('[data-ap-act="send"][data-ap-state="failed"]', { state: 'attached' });
+    expect(await hasDraft(page, 3)).toBe(true);
+    page = await browser.reopen(page);
+    expect(await hasDraft(page, 3)).toBe(true);
   });
 
   test('a page with no answers', async () => {

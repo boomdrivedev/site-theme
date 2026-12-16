@@ -222,7 +222,7 @@ side, in both themes. It writes no colour, length or face: each is a
 | list, item | `data-ap-list` around `data-ap-item="<id>"` elements |
 | paragraph | `data-ap-paragraph="<n>"` and `tabindex="-1"` |
 | note | `<form data-ap-note="<n>" hidden>` after its paragraph, with a `<label>` and a `<textarea name="words">`; `data-ap-state` is `saved` or `failed` once the page saves it |
-| answers | `data-ap-answers` around `<button data-ap-act="accept">`, `"send-back"`, `"drop"`; `<button data-ap-act="send">` where the page sends notes |
+| answers | `data-ap-answers` around `<button data-ap-act="accept">`, `"send-back"`, `"drop"`; `<button data-ap-act="send">` where the page sends notes, its `data-ap-state` `sent` or `failed` once the page sends them |
 | key hint | `<kbd>` in a control, with the act's key |
 | wait | `data-ap-wait` in the answers, with lines `data-ap-line="do"`, `"key"`, `"left"`, `"untouched"`, and on a failure `"why"`, `"next"`, `"program"`; `<button data-ap-cancel>` |
 | refusal | `data-ap-refusal`, with lines `"why"` and `"next"` |
@@ -264,9 +264,12 @@ paragraph, and the script selects no words. In the box, Command-Return
 or Control-Return calls the form's `requestSubmit()`, so the page's own
 handler saves it, by a script or a plain POST, and the cursor and the
 focus go back to the paragraph. Escape closes the box and keeps its words
-on the paragraph as a draft, marked `data-ap-draft`, in the tab's session
-storage under `ap-draft:<path>:<item>:<n>`, through a reload, until the
-page marks the note `data-ap-state="saved"`. The script never reloads,
+on the paragraph as a draft, marked `data-ap-draft`, in the browser's
+local storage under `ap-draft:<path>:<item>:<n>`, through a reload and
+through closing the tab, until the page marks the note
+`data-ap-state="saved"`, or marks its send control
+`data-ap-state="sent"`, which drops each draft of the page; a page drawn
+with its send control marked sent keeps none. The script never reloads,
 redraws or navigates the page.
 
 Outside a text field, `y`, `b` and `d` click the page's control for

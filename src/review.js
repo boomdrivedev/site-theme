@@ -18,9 +18,9 @@
 // the page's note form under it, and in its box the note's save key
 // submits the form to the page's own handler, and its close key closes
 // the box and keeps the words on the paragraph as a draft, through a
-// reload, until the page marks the note saved
-// (no-page-loses-what-a-person-has-typed). It never reloads, redraws or
-// navigates the page.
+// reload and through closing the tab, until the page marks the note saved
+// or its notes sent (no-page-loses-what-a-person-has-typed). It never
+// reloads, redraws or navigates the page.
 //
 // Each other act's key clicks the page's own control for it,
 // data-ap-act="<act>", and the page does the act and asks for the touch
@@ -77,29 +77,40 @@ const noteOf = (paragraph) =>
 const paragraphOf = (note) => scopeOf(note).querySelector(`[data-ap-paragraph="${CSS.escape(note.dataset.apNote)}"]`);
 const boxOf = (note) => note.querySelector('textarea[name="words"]') ?? note.querySelector('textarea');
 
-// A paragraph's draft, kept in the tab's session storage under
-// ap-draft:<path>:<item>:<n>. Storage that the browser refuses keeps no
-// draft, and the page works on without it.
+// A paragraph's draft, kept in the browser's local storage under
+// ap-draft:<path>:<item>:<n>, so it outlives the tab. Storage that the
+// browser refuses keeps no draft, and the page works on without it.
 const draftKey = (paragraph) =>
   `ap-draft:${location.pathname}:${paragraph.closest('[data-ap-item]')?.dataset.apItem ?? ''}:${paragraph.dataset.apParagraph}`;
 const drafts = {
   read(paragraph) {
     try {
-      return sessionStorage.getItem(draftKey(paragraph));
+      return localStorage.getItem(draftKey(paragraph));
     } catch {
       return null;
     }
   },
   write(paragraph, words) {
     try {
-      if (words.trim()) sessionStorage.setItem(draftKey(paragraph), words);
-      else sessionStorage.removeItem(draftKey(paragraph));
+      if (words.trim()) localStorage.setItem(draftKey(paragraph), words);
+      else localStorage.removeItem(draftKey(paragraph));
     } catch {}
   },
 };
 
 // Shows a paragraph's draft mark where its note holds words not saved.
 const showDraft = (paragraph, words) => paragraph.toggleAttribute('data-ap-draft', Boolean(words?.trim()));
+
+// Whether the page marks its control for sending the notes sent.
+const isSent = (element) => element.matches('[data-ap-act="send"]') && element.getAttribute('data-ap-state') === 'sent';
+
+// Once the page has sent its notes, no paragraph of it keeps a draft.
+function dropDrafts() {
+  for (const paragraph of paragraphs(review)) {
+    drafts.write(paragraph, '');
+    showDraft(paragraph, '');
+  }
+}
 
 // Marks one paragraph or item, and moves the focus and the view to it.
 function mark(element, { focus = true } = {}) {
@@ -177,11 +188,14 @@ function closeBox(note, paragraph) {
   mark(paragraph);
 }
 
-// Once the page marks a note saved, its draft is gone; once it marks it
-// failed, its words stay on the paragraph as a draft.
+// Once the page marks a note saved, its draft is gone, and once it marks
+// its notes sent, every draft of it is; once it marks a note failed, its
+// words stay on the paragraph as a draft.
 function onState(records) {
   for (const { target } of records) {
-    if (!(target instanceof Element) || !target.matches('[data-ap-note]')) continue;
+    if (!(target instanceof Element)) continue;
+    if (isSent(target)) dropDrafts();
+    if (!target.matches('[data-ap-note]')) continue;
     const paragraph = paragraphOf(target);
     const box = boxOf(target);
     if (!paragraph || !box) continue;
@@ -195,9 +209,12 @@ function onState(records) {
   }
 }
 
-// Puts each draft the tab kept back in its note's box, and its mark on its
-// paragraph, but a draft the page has since saved.
+// Puts each draft the browser kept back in its note's box, and its mark on
+// its paragraph, but a draft the page has since saved; a page drawn with
+// its notes sent keeps none.
 function restoreDrafts() {
+  const send = review.querySelector('[data-ap-act="send"]');
+  if (send && isSent(send)) return dropDrafts();
   for (const note of review.querySelectorAll('[data-ap-note]')) {
     const paragraph = paragraphOf(note);
     const box = boxOf(note);

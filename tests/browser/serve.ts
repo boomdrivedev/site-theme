@@ -73,8 +73,8 @@ export function launch(): Promise<Browser> {
 /**
  * The browser and the server for one test file, started before its first
  * test and stopped after its last, with `open` for a fresh page at a path,
- * each closed after its test, and `serveActs` for an acts.json of the
- * test's own.
+ * each closed after its test, `reopen` for the same page in a new tab, and
+ * `serveActs` for an acts.json of the test's own.
  */
 export function session() {
   let browser: Browser | undefined;
@@ -86,7 +86,7 @@ export function session() {
     served = serve(options);
   });
   afterEach(async () => {
-    for (const page of pages.splice(0)) await page.context().close();
+    for (const context of new Set(pages.splice(0).map((page) => page.context()))) await context.close();
     delete options.acts;
   });
   afterAll(async () => {
@@ -103,10 +103,27 @@ export function session() {
     },
     /** A page in a context of its own, loaded at `path`. */
     async open(path: string, viewport = { width: 1024, height: 768 }): Promise<Page> {
-      const page = await browser!.newPage({ viewport });
+      // A context of the test's own, not browser.newPage()'s, whose context
+      // closes with its page.
+      const context = await browser!.newContext({ viewport });
+      const page = await context.newPage();
       pages.push(page);
       await page.goto(served!.origin + path);
       return page;
+    },
+    /**
+     * Closes `page`, as a person closes its tab, and opens its address
+     * again in a new tab of the same context, which keeps the context's
+     * local storage and none of the closed tab's session storage.
+     */
+    async reopen(page: Page): Promise<Page> {
+      const url = page.url();
+      const context = page.context();
+      await page.close();
+      const again = await context.newPage();
+      pages.push(again);
+      await again.goto(url);
+      return again;
     },
   };
 }
