@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 12,
+  "branch": "bolt/site-themes-tree-holds-no-dead-tooling",
+  "head": "9f49cf12ea74232e9dbd116c7d4f60ebe4136210",
+  "from": {
+    "agent": "chore/site-theme-drops-copied-skills-and-dead-tooling",
+    "worktree": "chore/site-theme-drops-copied-skills-and-dead-tooling",
+    "path": "/Users/chuck/.local/share/flume/places/9404f323f1a0/chore--site-theme-drops-copied-skills-and-dead-tooling",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-22T08:48:10Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "4c245d075265413d1b1719a437cad5276464e0e2",
+    "on": "0b9e71c2e204ed4b314fb9ce46fdb8bf9934a1a2",
+    "submissions": [
+      12
+    ]
+  },
+  "result": "passed",
+  "landed_as": "cf5a40bafc79c10aae813e67d77815f7128e08e4",
+  "drive": "32eaa027-ca86-8bc8-aaa8-f77481c0a7c1",
+  "under_test_ms": 18000,
+  "span": "00-d31ac08e3923f82cff2f271dadb9fd0f-f5e1a3abed0ecb2c-01"
+}

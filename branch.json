@@ -1,0 +1,18 @@
+{
+  "schema": "sluice/branch@1",
+  "branch": "bolt/site-themes-tree-holds-no-dead-tooling",
+  "log": "sluice/log@1",
+  "base": "cf5a40bafc79c10aae813e67d77815f7128e08e4",
+  "verified": false,
+  "window": 4,
+  "next_place": 2,
+  "next_candidate": 2,
+  "candidates": [],
+  "landing": null,
+  "release": [],
+  "outbox": [],
+  "lead": "deneb",
+  "landed": "cf5a40bafc79c10aae813e67d77815f7128e08e4",
+  "made_from": "main",
+  "kept": "2026-12-22T08:48:41Z"
+}
