@@ -1,40 +1,32 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
-# The crate site-theme: its Rust, lib.rs here, and its manifest and lock,
-# Cargo.toml and Cargo.lock at the tree's root, where Cargo finds them from
-# this folder. lib.rs gives the files under src/ by include_str!, so they
-# are inputs of every task that compiles it. Each check is one task, with
-# the Rust devenv.nix pins, cargo reaching no network and changing no lock
-# (--offline, --locked): the crate depends on no crate, so nothing is
-# fetched at all. cargo builds under /target, which git ignores.
+# Cargo.toml and Cargo.lock are at the tree's root, where Cargo finds them
+# from this folder. --offline works on a new host, since the crate depends on
+# no crate.
 language: 'rust'
 layer: 'library'
 
 fileGroups:
   sources: ['**/*.rs']
   manifest: ['/Cargo.toml', '/Cargo.lock']
+  # What lib.rs reads by include_str!.
   given: ['/src/tokens.css', '/src/acts.css', '/src/acts.json', '/src/review.js', '/src/act-tests.js']
   pins: ['/devenv.nix', '/devenv.lock', '/devenv.yaml']
 
 tasks:
-  # rustfmt's layout of the crate's Rust, writing nothing.
   format:
     command: 'cargo fmt --check'
     inputs: ['@group(sources)', '@group(manifest)', '@group(pins)']
     tags: [check-fast, check-static]
-  # clippy over the library and its tests, every warning an error.
   lint:
     command: 'cargo clippy --all-targets --locked --offline -- -D warnings'
     inputs: ['@group(sources)', '@group(manifest)', '@group(given)', '@group(pins)']
     tags: [check-fast, check-static]
-  # The library and its tests type-check, with nothing run.
   typecheck:
     command: 'cargo check --all-targets --locked --offline'
     inputs: ['@group(sources)', '@group(manifest)', '@group(given)', '@group(pins)']
     tags: [check-fast, check-static]
-  # The crate's tests, then the crate packed as Cargo packs it and the
-  # packed crate built (specs/theme-packages). Packing reads the README and
-  # the two licences too.
+  # Packing reads the README and the two licences too.
   test:
     script: 'cargo test --locked --offline && cargo package --locked --offline --allow-dirty'
     inputs:

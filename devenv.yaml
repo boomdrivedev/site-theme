@@ -1,8 +1,6 @@
 inputs:
   nixpkgs:
     url: github:cachix/devenv-nixpkgs/rolling
-  # The Rust releases, each by its exact version, for languages.rust in
-  # devenv.nix.
   rust-overlay:
     url: github:oxalica/rust-overlay
     inputs:
