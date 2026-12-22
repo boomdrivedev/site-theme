@@ -106,11 +106,11 @@ describe('packages', () => {
   test("the gate runs the crate's static checks alone, and its test task packs it", () => {
     const policy = Bun.TOML.parse(read('.config/sluice.toml')) as {
       tests: { runner: string };
-      branches: Record<string, { required: string[] }>;
+      branches: Record<string, { require: string[] }>;
     };
     expect(policy.tests.runner).toBe('moon');
     expect(Object.keys(policy.branches).sort()).toEqual(['bolt/*', 'main']);
-    for (const branch of Object.values(policy.branches)) expect(branch.required).toEqual(['#check-static']);
+    for (const branch of Object.values(policy.branches)) expect(branch.require).toEqual(['#check-static']);
 
     const crate = tasks('crate/moon.yml');
     expect(tagged(crate, 'check-static')).toEqual(['format', 'lint', 'typecheck']);

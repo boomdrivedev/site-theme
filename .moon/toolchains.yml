@@ -1,8 +1,6 @@
 $schema: 'https://moonrepo.dev/schemas/toolchains.json'
 
-# The proto that installs and runs the toolchains: devenv's, so a shell and
-# moon agree on it. No language toolchain: bun and Rust are the devenv
-# shell's, at the versions devenv.nix pins, and each task runs them from
-# its environment.
+# Keep at the version of proto in devenv.nix, so a shell and moon agree on it.
+# bun and Rust are the devenv shell's, so moon has no toolchain for them.
 proto:
   version: '0.63.1'
