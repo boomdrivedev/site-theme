@@ -1,18 +1,12 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
-# The npm package @agentplot/site-theme, the tree's root: the theme's
-# files under src/, the demo that builds them, the checks under scripts/
-# and the browser tests under tests/, with what spans the tree, the licence
-# of each dependency, the specs and the open changes. bun, Biome, OpenSpec
-# and Playwright's browser come from the devenv shell. One task for each
-# check, each with the inputs it reads: moon walks a project's globs on
-# disk, not through git, so each glob leaves out what git ignores.
+# moon walks a project's globs on disk, not through git, so each glob leaves
+# out what git ignores.
 language: 'typescript'
 layer: 'library'
 
 fileGroups:
-  # Every file Biome reads by biome.json: the TypeScript, JavaScript, JSON,
-  # CSS and HTML outside what git ignores, the .astro components aside.
+  # What Biome reads by biome.json.
   biome:
     - '**/*.{ts,js,mjs,json,css,html}'
     - '!**/node_modules/**'
@@ -21,8 +15,7 @@ fileGroups:
     - '!**/dist/**'
     - '!**/.astro/**'
     - '!**/target/**'
-  # What astro check reads by tsconfig.json: the package's files, its
-  # checks, its browser tests and the demo's screenshot script.
+  # What astro check reads by tsconfig.json.
   typed:
     - 'src/**/*'
     - 'scripts/**/*'
@@ -33,54 +26,39 @@ fileGroups:
   pins: ['devenv.nix', 'devenv.lock', 'devenv.yaml', '.prototools']
 
 tasks:
-  # No tag: it checks nothing. It installs bun.lock's packages as the lock
-  # holds them, every time it runs, for each task that reads them.
   install:
     command: 'bun install --frozen-lockfile'
     inputs: ['@group(manifest)', '@group(pins)']
     options: {cache: false}
 
-  # Biome's layout of every file it reads, writing nothing.
   format:
     command: 'biome format .'
     inputs: ['@group(biome)', '@group(pins)']
     tags: [check-fast, check-static]
-  # Biome's recommended lints over the same files.
   lint:
     command: 'biome lint .'
     inputs: ['@group(biome)', '@group(pins)']
     tags: [check-fast, check-static]
-  # The types of the .astro components and the TypeScript, by astro check
-  # and tsconfig.json. astro's bin starts `#!/usr/bin/env node`, and the
-  # devenv holds no node, so bun runs the bin itself. astro keeps its
-  # telemetry setting in the user's home: with telemetry off it reads
-  # nothing there. It writes .astro/, which git ignores.
+  # astro's bin starts `#!/usr/bin/env node`, and the devenv holds no node, so
+  # bun runs the bin itself. With telemetry off, astro reads no setting from
+  # the user's home.
   typecheck:
     command: 'bun ./node_modules/astro/bin/astro.mjs check'
     env: {ASTRO_TELEMETRY_DISABLED: '1'}
     deps: ['install']
     inputs: ['@group(typed)', '@group(manifest)', '@group(pins)']
     tags: [check-fast, check-static]
-  # The licence of each package that bun installed from bun.lock, against
-  # licenses.toml (scripts/licenses.ts;
-  # a-tools-dependencies-leave-its-license-free). It reads files alone and
-  # runs no test, so the gate requires it with the static checks.
   licenses:
     command: 'bun run scripts/licenses.ts'
     deps: ['install']
     inputs: ['scripts/licenses.ts', 'licenses.toml', '@group(manifest)', '@group(pins)']
     tags: [check-fast, check-static]
-  # Every spec under openspec/specs passes openspec validate --strict, which
-  # fails a warning as an error, by the openspec devenv.nix pins. It sends
-  # no usage statistics and asks for no newer release.
   specs:
     command: 'openspec validate --specs --strict --no-interactive'
     env: {OPENSPEC_TELEMETRY: '0', OPENSPEC_NO_UPDATE_CHECK: '1'}
     inputs: ['openspec/specs/**/*', 'openspec/config.yaml', '@group(pins)']
     tags: [check-fast]
-  # Every open change under openspec/changes passes the same validation and
-  # archives cleanly (scripts/check-changes.sh). The specs are read and
-  # rebuilt, so they are inputs too; the archived changes are not.
+  # The script applies each change to the specs, so they are inputs too.
   changes:
     command: 'sh scripts/check-changes.sh'
     inputs:
@@ -92,8 +70,6 @@ tasks:
       - '@group(pins)'
     tags: [check-fast]
 
-  # No tag: the demo's build, which the browser tests open. It writes
-  # demo/dist and demo/.astro, which git ignores.
   build:
     command: 'bun ./node_modules/astro/bin/astro.mjs build --root demo'
     env: {ASTRO_TELEMETRY_DISABLED: '1'}
@@ -107,11 +83,8 @@ tasks:
       - '@group(manifest)'
       - '@group(pins)'
     outputs: ['demo/dist']
-  # The checks' own cases under scripts/, then the browser tests under
-  # tests/browser against the reference review and the built demo, in the
-  # Chromium devenv.nix gives. The packages' cases pack a copy of every
-  # file git tracks, so its inputs are the tree's files that git does not
-  # ignore.
+  # The packages' cases pack a copy of every file git tracks, so the inputs
+  # are the whole tree but what git ignores.
   test:
     script: 'bun test ./scripts && bun test ./tests/browser'
     deps: ['install', 'build']
