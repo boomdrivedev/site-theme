@@ -1,7 +1,8 @@
 # The tags:
-#   check-static  what the gate requires (.config/sluice.toml): it runs no
-#                 test and builds nothing
-#   check-fast    every check, run by hand
+#   check-static    what the gate requires (.config/sluice.toml): it runs no
+#                   test and builds nothing
+#   check-openspec  what the gate requires of the specs and the open changes
+#   check-fast      every other check, run by hand
 # moon replays a task whose inputs match a run that passed on this host, in
 # any worktree, so each task's inputs name everything it reads from the tree.
 $schema: 'https://moonrepo.dev/schemas/workspace.json'

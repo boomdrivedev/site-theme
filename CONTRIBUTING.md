@@ -3,8 +3,9 @@
 The theme takes changes from anyone, as pull requests on
 [boomdrivedev/site-theme](https://github.com/boomdrivedev/site-theme).
 The README's "Working on it" section says how to run the demo and the
-theme's checks: `moon run ':#check-static'` runs each one the gate runs,
-and `moon run ':#check-fast'` every check.
+theme's checks: `moon run ':#check-static' ':#check-openspec'` runs each
+one the gate runs, and `moon run ':#check-fast' ':#check-openspec'` every
+check.
 
 ## Licence
 

@@ -30,11 +30,12 @@ context: |
   -- <command>. moon runs each check as a task of its project
   (.moon/workspace.yml): the npm package, package (moon.yml), and the
   crate, crate (crate/moon.yml), each with format, lint, typecheck and
-  test, and the package with licenses, specs and changes besides. sluice
+  test, and the package with licenses and openspec besides. sluice
   gates every merge into a bolt and onto main with the tasks tagged
   check-static, each project's format, lint and typecheck and
-  package:licenses, in the devenv shell; no test runs in a gate. moon
-  run ':#check-fast' runs every check. bun run shots, the demo's
+  package:licenses, and check-openspec, the specs and the open changes,
+  in the devenv shell; no test runs in a gate. moon run ':#check-fast'
+  ':#check-openspec' runs every check. bun run shots, the demo's
   screenshots, is run by hand.
 
   Commits: stage by pathspec and commit the paths you wrote, git add
@@ -45,15 +46,15 @@ context: |
 rules:
   specs:
     - "A spec changes only through a delta in the change that builds it, and each scenario is one a moon task's check proves, run by moon run ':#check-fast'. A scenario no existing check proves is a check this change adds, in its tasks; never a step done by hand."
-    - "Before you commit a change's specs, run the repository's check of each open change as it would archive (`moon run package:changes` in the shell) and fix each requirement it refuses. A requirement, as the archive writes it, holds 500 characters or less."
+    - "Before you commit a change's specs, run `sluice exec <base> -- check-openspec` and fix each requirement that it refuses. A requirement, as the archive writes it, holds 500 characters or less."
   design:
     - "Name each part of the design in boomdrivedev/blueprints, and each claim in Boom, that this design relies on. Where the design departs from one, name it and say why."
   tasks:
     - "Each task says what must be true and names the check that proves it, run as `devenv shell -- moon run <project>:<task>`. No task is a step done by hand, a deploy or work after the landing."
-    - "A task that edits a spec names `moon run package:changes` as its check."
+    - "A task that edits a spec names `check-openspec`, run through sluice (`sluice exec <base> -- check-openspec`), as its check."
     - "A task that adds a check adds it to its project's format, lint, typecheck or test task, or as a task of its own tagged check-fast, and check-static too where it runs no test and builds nothing, with its cases under scripts/ where it is a script of the theme's own."
     - "A task that adds a tool pins its version in devenv.nix, or package.json for a package bun installs, never a range, and runs it from there."
-    - "The last task runs moon run ':#check-fast'."
+    - "The last task runs moon run ':#check-fast' ':#check-openspec'."
 
 operations:
   apply:

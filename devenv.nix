@@ -1,4 +1,9 @@
-{ pkgs, lib, ... }:
+{
+  inputs,
+  pkgs,
+  lib,
+  ...
+}:
 
 let
   # proto's own release build, since nixpkgs trails it. Linux takes the static
@@ -81,6 +86,7 @@ in
     # Keep at the Playwright version package.json pins.
     pkgs.playwright-test
     openspec
+    inputs.plugin-openspec.packages.${pkgs.stdenv.hostPlatform.system}.check-openspec
     biome
   ];
 
