@@ -82,11 +82,14 @@ The tasks:
 | `package` | Biome, by `biome.json` | Biome's recommended lints | `astro check`, by `tsconfig.json` | the checks' cases, then the browser tests against the built demo |
 | `crate` | `cargo fmt --check` | `cargo clippy -D warnings` | `cargo check` | `cargo test`, then `cargo package` |
 
-`package` also has `licenses` (`check-static`), and `specs` and
-`changes` (`check-fast` alone, as in every kit of the family). `install`
-and the demo's `build` carry no tag: they check nothing, and the tasks
-that need them depend on them. Every check carries `check-fast`, which
-`moon run ':#check-fast'` runs.
+`package` also has `licenses` (`check-static`) and `openspec`, tagged
+`check-openspec` alone, which the gate requires too. It runs
+plugin-openspec's program `check-openspec` over the specs and the open
+changes (`the-specs-check-is-one-plugins-check-that-sluice-runs`,
+`the-open-changes-check-is-one-plugins-check-that-sluice-runs`).
+`install` and the demo's `build` carry no tag: they check nothing, and
+the tasks that need them depend on them. Every other check carries
+`check-fast`, which `moon run ':#check-fast'` runs.
 
 The typecheck brings `@astrojs/check`, TypeScript and bun's types, at
 the versions eddy pins. tslib comes with them under 0BSD, which joins
@@ -101,7 +104,7 @@ named. The script that 0002 chose is now `package:licenses`.
 ### Consequences
 
 - A merge no longer runs the browser tests or packs the crate. An agent
-  runs `moon run ':#check-fast'` before it submits.
+  runs `moon run ':#check-fast' ':#check-openspec'` before it submits.
 - sluice reads a branch's policy at the branch's revision
   (`a-branchs-policy-is-one-toml-file-read-at-the-branchs-revision`).
   The bolt that takes this change, and main when the bolt lands, still

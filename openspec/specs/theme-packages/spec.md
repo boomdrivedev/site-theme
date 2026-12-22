@@ -95,4 +95,4 @@ lock as it is. Its format, lint and typecheck tasks SHALL carry the tag
 #### Scenario: The gate runs the crate's static checks alone
 
 - **WHEN** the packages check reads `.config/sluice.toml` and `crate/moon.yml`
-- **THEN** each branch requires `#check-static` alone, and the crate's format, lint and typecheck carry that tag and its test does not
+- **THEN** each branch requires `#check-static` and `#check-openspec` alone, and the crate's format, lint and typecheck carry that tag and its test does not
