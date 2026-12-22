@@ -53,22 +53,11 @@ tasks:
     deps: ['install']
     inputs: ['scripts/licenses.ts', 'licenses.toml', '@group(manifest)', '@group(pins)']
     tags: [check-fast, check-static]
-  specs:
-    command: 'openspec validate --specs --strict --no-interactive'
-    env: {OPENSPEC_TELEMETRY: '0', OPENSPEC_NO_UPDATE_CHECK: '1'}
-    inputs: ['openspec/specs/**/*', 'openspec/config.yaml', '@group(pins)']
-    tags: [check-fast]
-  # The script applies each change to the specs, so they are inputs too.
-  changes:
-    command: 'sh scripts/check-changes.sh'
-    inputs:
-      - 'openspec/changes/**/*'
-      - '!openspec/changes/archive/**/*'
-      - 'openspec/specs/**/*'
-      - 'openspec/config.yaml'
-      - 'scripts/check-changes.sh'
-      - '@group(pins)'
-    tags: [check-fast]
+  # .prototools pins neither check-openspec nor the openspec it runs.
+  openspec:
+    command: 'check-openspec'
+    inputs: ['openspec/**/*', 'devenv.nix', 'devenv.yaml', 'devenv.lock']
+    tags: [check-openspec]
 
   build:
     command: 'bun ./node_modules/astro/bin/astro.mjs build --root demo'

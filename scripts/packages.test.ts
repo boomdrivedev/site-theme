@@ -110,7 +110,9 @@ describe('packages', () => {
     };
     expect(policy.tests.runner).toBe('moon');
     expect(Object.keys(policy.branches).sort()).toEqual(['bolt/*', 'main']);
-    for (const branch of Object.values(policy.branches)) expect(branch.require).toEqual(['#check-static']);
+    for (const branch of Object.values(policy.branches)) {
+      expect(branch.require).toEqual(['#check-static', '#check-openspec']);
+    }
 
     const crate = tasks('crate/moon.yml');
     expect(tagged(crate, 'check-static')).toEqual(['format', 'lint', 'typecheck']);
