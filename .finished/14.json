@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 14,
+  "branch": "bolt/site-themes-specs-are-checked-by-one-program",
+  "head": "416c8ac7845e8721dbd8d27e97f282f947670a22",
+  "from": {
+    "agent": "chore/site-theme-checks-its-specs-with-check-openspec",
+    "worktree": "chore/site-theme-checks-its-specs-with-check-openspec",
+    "path": "/Users/chuck/.local/share/flume/places/9404f323f1a0/chore--site-theme-checks-its-specs-with-check-openspec",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-22T17:42:44Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "18e087cf3de31a2c50937b3259b1d5198a5b9ae9",
+    "on": "11666b639d25a1a9dc992f359c4a1731b83d410b",
+    "submissions": [
+      14
+    ]
+  },
+  "result": "passed",
+  "landed_as": "9786fae7a97e93f6cb986e709de6b44c0461250e",
+  "drive": "32eaa027-ca86-8bc8-aaa8-f77481c0a7c1",
+  "under_test_ms": 19000,
+  "span": "00-7c5e9de7fd87d5b60af0c682618f9f7f-75786c18f0c012a4-01"
+}

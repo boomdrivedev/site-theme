@@ -1,0 +1,21 @@
+{"schema":"sluice/log@1","at":"2026-12-22T17:42:44Z","event":"submitted","id":14,"head":"416c8ac7845e8721dbd8d27e97f282f947670a22"}
+{"schema":"sluice/log@1","at":"2026-12-22T17:42:45Z","event":"took","by":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-22T17:42:48Z","event":"opened","combination":"18e087cf3de31a2c50937b3259b1d5198a5b9ae9","run":0}
+{"schema":"sluice/log@1","at":"2026-12-22T17:42:48Z","event":"claimed","combination":"18e087cf3de31a2c50937b3259b1d5198a5b9ae9","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-22T17:42:48Z","event":"testing","combination":"18e087cf3de31a2c50937b3259b1d5198a5b9ae9","submissions":[14],"place":"sluice/try/bolt/site-themes-specs-are-checked-by-one-program/1"}
+{"schema":"sluice/log@1","at":"2026-12-22T17:43:03Z","event":"running","combination":"18e087cf3de31a2c50937b3259b1d5198a5b9ae9","run":0}
+{"schema":"sluice/log@1","at":"2026-12-22T17:43:06Z","event":"replayed","combination":"18e087cf3de31a2c50937b3259b1d5198a5b9ae9","task":"crate:format","hash":"9986ba02f9c9d36fa65481b65c94cd24a80cd9dabd3cf70a3292e84046bd0a34","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-22T17:43:06Z","event":"replayed","combination":"18e087cf3de31a2c50937b3259b1d5198a5b9ae9","task":"crate:lint","hash":"be299c85de3426120bcb6ecbf49f8589440c90514e4a478171e3804e25792ccd","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-22T17:43:06Z","event":"replayed","combination":"18e087cf3de31a2c50937b3259b1d5198a5b9ae9","task":"crate:typecheck","hash":"20b5f517df7dfc5192641abe591d822e0aa6ca32accbe564292bb2d748d13929","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-22T17:43:06Z","event":"replayed","combination":"18e087cf3de31a2c50937b3259b1d5198a5b9ae9","task":"package:format","hash":"8ee18609656650a0fa0e117dbb3333daeb0e929d1563f591509a402f93193db3","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-22T17:43:06Z","event":"replayed","combination":"18e087cf3de31a2c50937b3259b1d5198a5b9ae9","task":"package:licenses","hash":"d05ace938cde4a15e7c73513d05b650ece768247508712538db1f9bebd7256d5","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-22T17:43:06Z","event":"replayed","combination":"18e087cf3de31a2c50937b3259b1d5198a5b9ae9","task":"package:lint","hash":"dbf58a122dbd026df0c29e94b7701b257abbba4410eecb54459fdc0a4ca642b6","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-22T17:43:06Z","event":"replayed","combination":"18e087cf3de31a2c50937b3259b1d5198a5b9ae9","task":"package:typecheck","hash":"94dd6787245787e96c9d57435406835f144a25882e9ca5d6b02ef82783191eef","outcome":"pass"}
+{"schema":"sluice/log@1","at":"2026-12-22T17:43:06Z","event":"detail","combination":"18e087cf3de31a2c50937b3259b1d5198a5b9ae9","detail":{"took_ms":101,"estimate_ms":856,"changed":["devenv.yaml","devenv.nix","openspec/config.yaml",".moon/workspace.yml","devenv.lock","moon.yml","README.md",".config/sluice.toml","CONTRIBUTING.md","scripts/check-changes.test.ts","docs/adr/0005-moon-runs-each-check-and-the-gate-requires-the-static-ones.md","scripts/packages.test.ts","openspec/specs/theme-packages/spec.md","scripts/check-changes.sh"]}}
+{"schema":"sluice/log@1","at":"2026-12-22T17:43:06Z","event":"ended","combination":"18e087cf3de31a2c50937b3259b1d5198a5b9ae9","run":0}
+{"schema":"sluice/log@1","at":"2026-12-22T17:43:06Z","event":"result","combination":"18e087cf3de31a2c50937b3259b1d5198a5b9ae9","result":"passed"}
+{"schema":"sluice/log@1","at":"2026-12-22T17:43:06Z","event":"landing","ids":[14],"from":"11666b639d25a1a9dc992f359c4a1731b83d410b","to":"9786fae7a97e93f6cb986e709de6b44c0461250e"}
+{"schema":"sluice/log@1","at":"2026-12-22T17:43:12Z","event":"released","place":"sluice/try/bolt/site-themes-specs-are-checked-by-one-program/1"}
+{"schema":"sluice/log@1","at":"2026-12-22T17:43:12Z","event":"closed","combination":"18e087cf3de31a2c50937b3259b1d5198a5b9ae9","run":0}
+{"schema":"sluice/log@1","at":"2026-12-22T17:43:15Z","event":"landed","ids":[14],"to":"9786fae7a97e93f6cb986e709de6b44c0461250e"}
+{"schema":"sluice/log@1","at":"2026-12-22T17:43:17Z","event":"pending","id":14,"notification":"14:landed","why":"no session recorded"}
