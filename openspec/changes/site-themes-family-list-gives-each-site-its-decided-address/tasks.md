@@ -14,4 +14,4 @@ Each check runs as `sluice exec bolt/site-theme-gives-each-family-site-its-addre
 ## 3. The words
 
 - [x] 3.1 `README.md` gives each site's address, how a member with none shows, no design book, and the repository's address under `boomdrivedev`, taken at a commit; `demo/astro.config.mjs` names `http://localhost:4321`. Check: `bash -c '! grep -nE "github\.io|github(:|\.com/)agentplot|[Dd]esign book" README.md demo/astro.config.mjs'`
-- [ ] 3.2 The bolt's whole gate passes on the change. Check: `sluice exec bolt/site-theme-gives-each-family-site-its-address`, run whole, with no command of its own
+- [x] 3.2 The bolt's whole gate passes on the change. Check: `sluice exec bolt/site-theme-gives-each-family-site-its-address`, run whole, with no command of its own
