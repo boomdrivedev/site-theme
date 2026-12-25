@@ -1,0 +1,24 @@
+{
+  "schema": "sluice/branch@1",
+  "branch": "bolt/site-theme-gives-each-family-site-its-address",
+  "log": "sluice/log@1",
+  "base": "f60b55b45709e058a533341c6c2b7f83c9c0ea6d",
+  "verified": true,
+  "covered_by": {
+    "at": "f60b55b45709e058a533341c6c2b7f83c9c0ea6d",
+    "result": "passed",
+    "ran": 1,
+    "replayed": 7
+  },
+  "window": 4,
+  "next_place": 2,
+  "next_candidate": 2,
+  "candidates": [],
+  "landing": null,
+  "release": [],
+  "outbox": [],
+  "lead": "deneb",
+  "landed": "f60b55b45709e058a533341c6c2b7f83c9c0ea6d",
+  "made_from": "main",
+  "kept": "2026-12-25T05:21:31Z"
+}
