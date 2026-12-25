@@ -1,7 +1,8 @@
 ---
 // The family at the foot of every page: each member with its line, whether
-// it is in use, and links to its site and its design book. Pass `current` on
-// a plain Astro site; under Starlight the site's title names it.
+// it is in use, and a link to its site, or its name with no link while it
+// has none. Pass `current` on a plain Astro site; under Starlight the site's
+// title names it.
 import './tokens.css';
 import './fonts.css';
 import { family, find, hub, starlightTitle } from './family';
@@ -27,16 +28,23 @@ const here = find(Astro.props.current ?? starlightTitle(Astro.locals));
         >
           <p class="name">
             <span class:list={['dot', m.status !== 'in use' && 'planned']} aria-hidden="true" />
-            <a href={m.site} aria-current={m.id === here?.id ? 'true' : undefined}>
-              {m.name}
-            </a>
+            {m.site ? (
+              <a href={m.site} aria-current={m.id === here?.id ? 'true' : undefined}>
+                {m.name}
+              </a>
+            ) : (
+              <span class="unlinked" aria-current={m.id === here?.id ? 'true' : undefined}>
+                {m.name}
+              </span>
+            )}
           </p>
           <p class="status">{m.status}</p>
           <p class="line">{m.line}</p>
-          <p class="links">
-            <a href={m.site}>Site</a>
-            {m.book && <a href={m.book}>Design book</a>}
-          </p>
+          {m.site && (
+            <p class="links">
+              <a href={m.site}>Site</a>
+            </p>
+          )}
         </li>
       ))
     }
@@ -121,11 +129,13 @@ const here = find(Astro.props.current ?? starlightTitle(Astro.locals));
     align-items: center;
     gap: 0.5rem;
   }
-  .name a {
+  .name a,
+  .unlinked {
     font: 700 0.95rem/1.2 var(--ap-font-display);
     color: var(--ap-fg);
   }
-  .here .name a {
+  .here .name a,
+  .here .unlinked {
     color: var(--m);
   }
   .dot {
@@ -147,8 +157,6 @@ const here = find(Astro.props.current ?? starlightTitle(Astro.locals));
     color: var(--ap-fg-2);
   }
   .links {
-    display: flex;
-    gap: 1rem;
     font-family: var(--ap-font-mono);
     font-size: 0.72rem;
   }
