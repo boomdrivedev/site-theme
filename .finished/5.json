@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 5,
+  "branch": "main",
+  "head": "595826697bdb06b99f553d641b8f6f71258ad980",
+  "from": {
+    "agent": "fix/main--site-theme-binds-openspec-for-its-changes",
+    "worktree": "pull/6",
+    "head": "fix/main--site-theme-binds-openspec-for-its-changes"
+  },
+  "submitted": "2026-12-15T13:53:51Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "3c8160609b9ffe832fb6ae39ef86f239140d8659",
+    "on": "ad6232b755879feb324b9c35c3e144660baaccae",
+    "submissions": [
+      5
+    ]
+  },
+  "result": "passed",
+  "landed_as": "8b0d348ec55154fc830bb7330eb83782c4877d9a",
+  "subject": "fix/main--site-theme-binds-openspec-for-its-changes",
+  "under_test_ms": 22000,
+  "span": "00-f5c1334bbf81386e613857b424cd5f4b-f6996f6e738955f9-01"
+}

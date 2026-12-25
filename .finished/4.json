@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 4,
+  "branch": "main",
+  "head": "d207bee6fabd50d69da0b83a373758b9a1f805b9",
+  "from": {
+    "agent": "bolt/site-theme-is-licensed",
+    "worktree": "pull/5",
+    "head": "bolt/site-theme-is-licensed"
+  },
+  "submitted": "2026-12-12T20:54:15Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "d7cf5a6c5e5dbeaa9f1c4062ed1274afe1ac2322",
+    "on": "90c7e1673a717417422e8a825f3a18b10fa0dc10",
+    "submissions": [
+      4
+    ]
+  },
+  "result": "passed",
+  "landed_as": "ad6232b755879feb324b9c35c3e144660baaccae",
+  "subject": "bolt/site-theme-is-licensed",
+  "under_test_ms": 28000,
+  "span": "00-bf72fa17dda0808401aa529d5bc4ad80-a4ca4735bbff0cf3-01"
+}
