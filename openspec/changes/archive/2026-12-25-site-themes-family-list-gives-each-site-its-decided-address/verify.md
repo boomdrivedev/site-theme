@@ -3,7 +3,7 @@
 Verified on `change/site-themes-family-list-gives-each-site-its-decided-address`
 at `cf6f5bc`, against `bolt/site-theme-gives-each-family-site-its-address`.
 
-**Verdict: holds, to be archived.** The checks pass. Every task is done. The
+**Verdict: archived.** The checks pass. Every task is done. The
 change validates under `--strict`. Each requirement and scenario of its spec
 is met by the work.
 
