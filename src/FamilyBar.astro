@@ -1,8 +1,9 @@
 ---
-// A slim strip naming the family, each member linked to its site and the
-// current one marked. A filled dot is a tool in use, a ring one designed and
-// not built. The bar also sets the page's accent, --ap-accent, to the current
-// member's from family.ts, at no specificity, so a site's own rule wins.
+// A slim strip naming the family, each member linked to its site, or named
+// with no link while it has none, and the current one marked. A filled dot is
+// a tool in use, a ring one designed and not built. The bar also sets the
+// page's accent, --ap-accent, to the current member's from family.ts, at no
+// specificity, so a site's own rule wins.
 //
 // On a plain Astro site, pass `current`. As Starlight's header (see
 // starlight/Header.astro) it may be left out: the member is the one the
@@ -25,20 +26,24 @@ const here = find(current ?? starlightTitle(Astro.locals));
 <nav class="ap-bar" aria-label="The Boomdrive family">
   <ul>
     {
-      family.map((m) => (
-        <li class:list={[m.place]}>
-          <a
-            href={m.site}
-            aria-current={m.id === here?.id ? 'true' : undefined}
-            title={`${m.name}: ${m.line}`}
-            style={`--m-light:${m.accent.light};--m-dark:${m.accent.dark}`}
-          >
-            <span class:list={['dot', m.status !== 'in use' && 'planned']} aria-hidden="true" />
-            {m.name}
-            {m.status !== 'in use' && <span class="sr">({m.status})</span>}
-          </a>
-        </li>
-      ))
+      family.map((m) => {
+        const Name = m.site ? 'a' : 'span';
+        return (
+          <li class:list={[m.place]}>
+            <Name
+              class="member"
+              href={m.site}
+              aria-current={m.id === here?.id ? 'true' : undefined}
+              title={`${m.name}: ${m.line}`}
+              style={`--m-light:${m.accent.light};--m-dark:${m.accent.dark}`}
+            >
+              <span class:list={['dot', m.status !== 'in use' && 'planned']} aria-hidden="true" />
+              {m.name}
+              {m.status !== 'in use' && <span class="sr">({m.status})</span>}
+            </Name>
+          </li>
+        );
+      })
     }
   </ul>
 </nav>
@@ -73,7 +78,7 @@ const here = find(current ?? starlightTitle(Astro.locals));
     padding-right: 1.1rem;
     border-right: 1px solid var(--ap-line);
   }
-  a {
+  .member {
     --m: var(--m-dark);
     display: flex;
     align-items: center;
@@ -84,18 +89,18 @@ const here = find(current ?? starlightTitle(Astro.locals));
     border-bottom: 2px solid transparent;
     margin-bottom: -1px;
   }
-  :global(:root[data-theme='light']) a {
+  :global(:root[data-theme='light']) .member {
     --m: var(--m-light);
   }
   @media (prefers-color-scheme: light) {
-    :global(:root:not([data-theme])) a {
+    :global(:root:not([data-theme])) .member {
       --m: var(--m-light);
     }
   }
   a:hover {
     color: var(--ap-fg);
   }
-  a[aria-current] {
+  .member[aria-current] {
     color: var(--ap-fg);
     font-weight: 600;
     border-bottom-color: var(--m);
@@ -130,10 +135,10 @@ const here = find(current ?? starlightTitle(Astro.locals));
     .umbrella {
       padding-right: 0.4rem;
     }
-    a {
+    .member {
       gap: 0.25rem;
     }
-    a:not([aria-current]) .dot {
+    .member:not([aria-current]) .dot {
       display: none;
     }
   }

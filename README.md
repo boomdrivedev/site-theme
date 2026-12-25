@@ -21,9 +21,13 @@ Every accent meets 4.5:1 against its theme's page, except sluice's light
 green, which is sluice's own (4.05:1).
 
 Each member links its own site: Boomdrive's at `boomdrive.dev`, timber's
-at `timber.dev`, the others' on `boomdrivedev.github.io`. Rollway has no
-site yet, so it links its repository. A design book is linked where the
-member has a public one in blueprints; boom, Rollway and sluice have none.
+at `timber.dev`, and each other tool's at its own name under
+`boomdrive.dev`, as `flume.boomdrive.dev`.
+
+A member with no site, as Rollway has none yet, leaves `site` out of the
+list. The bar and the footer show its name in the type, ink and dot of any
+other, with no link: it takes no focus and does not change under the
+pointer, and the footer gives it no "Site" link.
 
 Beside the accent, three tokens show a state, the same on every site:
 
@@ -47,7 +51,7 @@ Beside the accent, three tokens show a state, the same on every site:
 | `@agentplot/site-theme/review.js` | the keys of a review on a page that a tool draws in HTML, read from `acts.json` ([The acts](#the-acts)) |
 | `@agentplot/site-theme/act-tests.js` | the browser test of each act, which a page's own suite runs against itself ([The acts](#the-acts)) |
 | `@agentplot/site-theme/FamilyBar.astro` | the strip naming the family, the current member marked; it also sets `--ap-accent` from the list |
-| `@agentplot/site-theme/FamilyFooter.astro` | each member with its line, status, site, and its design book where it has one |
+| `@agentplot/site-theme/FamilyFooter.astro` | each member with its line and status, and its site where it has one |
 | `@agentplot/site-theme/Family.astro` | the animated diagram; `highlight` names the member drawn in its accent |
 | `@agentplot/site-theme/starlight/Header.astro` | Starlight's header with the bar above it |
 | `@agentplot/site-theme/starlight/Footer.astro` | Starlight's footer, then the family's |
@@ -80,11 +84,9 @@ title, so they take no props here.
   size of its own.
 - **The status banner.** While the tool's status in `family.ts` is
   "designed, not built", every page, splash or not, opens with "<tool> is
-  designed, not built. Its design book holds the design whole.", linked to
-  the tool's book, in line with the page's text, or the first sentence
-  alone for a tool with no book; a page's own `banner` is
-  not shown. Once the tool is in use the banner is gone, and a page's own
-  `banner` shows as Starlight draws it. The accent comes from the list; a site that wants
+  designed, not built.", in line with the page's text, and a page's own
+  `banner` is not shown. Once the tool is in use the banner is gone, and a
+  page's own `banner` shows as Starlight draws it. The accent comes from the list; a site that wants
 Starlight's exact accent shades sets `--sl-color-accent-low`,
 `--sl-color-accent` and `--sl-color-accent-high` in a stylesheet after the
 theme's, as sluice's `brand.css` does today.
@@ -401,23 +403,23 @@ and calls each act's test from it.
 
 ## Installing
 
-A site takes the theme from GitHub at a tag:
+A site takes the theme from GitHub at a commit of main:
 
 ```json
-"@agentplot/site-theme": "github:agentplot/site-theme#v0.1.0"
+"@agentplot/site-theme": "github:boomdrivedev/site-theme#<commit>"
 ```
 
 To work on the theme beside a site, point the site at a local checkout for
 a while (`"file:<path to the checkout>"`). bun links each of the package's
 files into the site, so an edit shows at once and a new file needs
-`bun install` again. Tag the theme and return the site to the tag before
-it lands.
+`bun install` again. Land the theme's change and return the site to a
+commit of main before it lands.
 
-A tool takes the crate from Git at the same tag:
+A tool takes the crate from Git at the same commit:
 
 ```toml
 [dependencies]
-site-theme = { git = "https://github.com/agentplot/site-theme", tag = "v0.1.0" }
+site-theme = { git = "https://github.com/boomdrivedev/site-theme", rev = "<commit>" }
 ```
 
 The package ships its source: `.astro`, `.ts` and `.css` that the site's

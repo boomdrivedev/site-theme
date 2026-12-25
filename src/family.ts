@@ -32,14 +32,10 @@ export interface Member {
   line: string;
   place: Place;
   status: Status;
-  /** Its site, or its repository while it has no site. */
-  site: string;
-  /** Its public design book, where it has one. */
-  book?: string;
+  /** Its site's address, or none while it has no site. */
+  site?: string;
   accent: Pair;
 }
-
-const pages = 'https://boomdrivedev.github.io';
 
 export const family: readonly Member[] = [
   {
@@ -57,8 +53,7 @@ export const family: readonly Member[] = [
     line: 'Reports releases and advisories for what a repository declares.',
     place: 'notice',
     status: 'in use',
-    site: `${pages}/headwater/`,
-    book: `${pages}/blueprints/headwater/`,
+    site: 'https://headwater.boomdrive.dev/',
     accent: { light: '#a8442a', dark: '#ef8a6a' },
   },
   {
@@ -67,8 +62,7 @@ export const family: readonly Member[] = [
     line: 'Lists recorded meetings across meeting services.',
     place: 'notice',
     status: 'designed, not built',
-    site: `${pages}/eddy/`,
-    book: `${pages}/blueprints/eddy/`,
+    site: 'https://eddy.boomdrive.dev/',
     accent: { light: '#6b4fd8', dark: '#a68cff' },
   },
   {
@@ -77,8 +71,7 @@ export const family: readonly Member[] = [
     line: 'The inbox: keeps captures and signals, and sends an item to a worktree.',
     place: 'inbox',
     status: 'in use',
-    site: `${pages}/millpond/`,
-    book: `${pages}/blueprints/millpond/`,
+    site: 'https://millpond.boomdrive.dev/',
     accent: { light: '#2160b0', dark: '#6ea8fe' },
   },
   {
@@ -87,7 +80,7 @@ export const family: readonly Member[] = [
     line: 'Keeps the claims you accept, and every view computed from them.',
     place: 'claims',
     status: 'in use',
-    site: `${pages}/boom/`,
+    site: 'https://boom.boomdrive.dev/',
     accent: { light: '#7e3fb8', dark: '#c491ee' },
   },
   {
@@ -96,7 +89,6 @@ export const family: readonly Member[] = [
     line: 'Plans the work from the claims you accept, and holds each change for your yes.',
     place: 'plan',
     status: 'designed, not built',
-    site: 'https://github.com/boomdrivedev/rollway',
     accent: { light: '#a3358f', dark: '#e486d2' },
   },
   {
@@ -105,8 +97,7 @@ export const family: readonly Member[] = [
     line: 'Launches one agent in one worktree and tracks it until the work lands.',
     place: 'launch',
     status: 'in use',
-    site: `${pages}/flume/`,
-    book: `${pages}/blueprints/flume/`,
+    site: 'https://flume.boomdrive.dev/',
     accent: { light: '#2f6e7a', dark: '#7fb8c4' },
   },
   {
@@ -115,7 +106,7 @@ export const family: readonly Member[] = [
     line: 'Tests a change as merged and lands it.',
     place: 'land',
     status: 'in use',
-    site: `${pages}/sluice/`,
+    site: 'https://sluice.boomdrive.dev/',
     accent: { light: '#1f8a4c', dark: '#45c27a' },
   },
   {
@@ -125,7 +116,6 @@ export const family: readonly Member[] = [
     place: 'deliver',
     status: 'in use',
     site: 'https://timber.dev/',
-    book: `${pages}/blueprints/timber/`,
     accent: { light: '#1d7368', dark: '#3cc4ad' },
   },
 ];
