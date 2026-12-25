@@ -24,8 +24,8 @@ address.
 
 **Goals:** one correct address for each site, held by a test.
 
-**Non-Goals:** the package's name, and the version's tag, which names a
-landed commit and so is made after this change lands.
+**Non-Goals:** the package's name, and a version's tag: none is needed, since
+the sites take site-theme by its commit.
 
 ## Decisions
 
@@ -51,7 +51,7 @@ landed commit and so is made after this change lands.
 ## Risks / Trade-offs
 
 - A site that reads `book`, or `site` as always present, fails its
-  typecheck on this version → it drops the read when it moves its pin.
-- The version also carries what main already holds since v0.1.3, among it
+  typecheck on this commit → it drops the read when it moves its pin.
+- The commit also carries what main already holds since v0.1.3, among it
   the faces' move from `tokens.css` to `fonts.css` → a site that imports
   `tokens.css` alone imports `fonts.css` beside it, as the README says.

@@ -38,4 +38,5 @@ None.
 - `src/family.ts`, `src/FamilyBar.astro`, `src/FamilyFooter.astro`,
   `src/starlight/Banner.astro`, `README.md`, `demo/astro.config.mjs`, and
   tests under `scripts/` and `tests/browser/`.
-- A site takes the addresses once it pins the version that holds them.
+- A site takes the addresses once it pins a commit that holds them. No tag is
+  made: the sites take site-theme by its commit.

@@ -22,8 +22,12 @@ green, which is sluice's own (4.05:1).
 
 Each member links its own site: Boomdrive's at `boomdrive.dev`, timber's
 at `timber.dev`, and each other tool's at its own name under
-`boomdrive.dev`, as `flume.boomdrive.dev`. Rollway has no site yet, so the
-bar and the footer show its name with no link.
+`boomdrive.dev`, as `flume.boomdrive.dev`.
+
+A member with no site, as Rollway has none yet, leaves `site` out of the
+list. The bar and the footer show its name in the type, ink and dot of any
+other, with no link: it takes no focus and does not change under the
+pointer, and the footer gives it no "Site" link.
 
 Beside the accent, three tokens show a state, the same on every site:
 
@@ -399,23 +403,23 @@ and calls each act's test from it.
 
 ## Installing
 
-A site takes the theme from GitHub at a tag:
+A site takes the theme from GitHub at a commit of main:
 
 ```json
-"@agentplot/site-theme": "github:boomdrivedev/site-theme#<tag>"
+"@agentplot/site-theme": "github:boomdrivedev/site-theme#<commit>"
 ```
 
 To work on the theme beside a site, point the site at a local checkout for
 a while (`"file:<path to the checkout>"`). bun links each of the package's
 files into the site, so an edit shows at once and a new file needs
-`bun install` again. Tag the theme and return the site to the tag before
-it lands.
+`bun install` again. Land the theme's change and return the site to a
+commit of main before it lands.
 
-A tool takes the crate from Git at the same tag:
+A tool takes the crate from Git at the same commit:
 
 ```toml
 [dependencies]
-site-theme = { git = "https://github.com/boomdrivedev/site-theme", tag = "<tag>" }
+site-theme = { git = "https://github.com/boomdrivedev/site-theme", rev = "<commit>" }
 ```
 
 The package ships its source: `.astro`, `.ts` and `.css` that the site's

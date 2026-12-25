@@ -13,4 +13,4 @@ Each check runs as `sluice exec bolt/site-theme-gives-each-family-site-its-addre
 
 ## 3. The words
 
-- [x] 3.1 `README.md` gives each site's address, Rollway's lack of one, no design book, and the repository's address under `boomdrivedev`; `demo/astro.config.mjs` names `http://localhost:4321`; `docs/adr/0008-a-member-with-no-site-is-its-name-with-no-link.md` records the look. Check: `bash -c '! grep -nE "github\.io|github(:|\.com/)agentplot|[Dd]esign book" README.md demo/astro.config.mjs'`
+- [x] 3.1 `README.md` gives each site's address, how a member with none shows, no design book, and the repository's address under `boomdrivedev`, taken at a commit; `demo/astro.config.mjs` names `http://localhost:4321`. Check: `bash -c '! grep -nE "github\.io|github(:|\.com/)agentplot|[Dd]esign book" README.md demo/astro.config.mjs'`
