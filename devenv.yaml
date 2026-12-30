@@ -7,6 +7,11 @@ inputs:
     inputs:
       nixpkgs:
         follows: nixpkgs
+  # Gives check-structure and likec4, and the shared part of the drawing. The
+  # shared part is taken under this name alone.
+  boomdrive:
+    url: github:boomdrivedev/boomdrive/a7a71341e9fd111e46bd37d0d86bc07398d6d4e2
+    flake: false
   rust-overlay:
     url: github:oxalica/rust-overlay
     inputs:

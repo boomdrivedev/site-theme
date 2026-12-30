@@ -1,0 +1,53 @@
+// Inside the site theme. A box names the paths of its code. The look, the review
+// keys and the act tests run inside another program, a site, a tool's page or a
+// test, so they are components. The demo is the one program.
+model {
+  extend boomdrive.site-theme {
+    look = component 'Family look' {
+      description 'Bar, footer, diagram and styles'
+      metadata {
+        paths ['src/*.astro', 'src/starlight/**', 'src/family.ts', 'src/index.ts', 'src/diagram.ts', 'src/tokens.css', 'src/fonts.css', 'src/base.css', 'src/starlight.css']
+      }
+    }
+    review = component 'Review keys' {
+      description 'Walks a review in the browser'
+      metadata {
+        paths ['src/review.js', 'src/acts.json', 'src/acts.css', 'crate/**']
+      }
+    }
+    drafts = store 'Drafts' {
+      description 'Unsaved notes, in the browser'
+      metadata {
+        paths ['src/review.js']
+      }
+    }
+    act-tests = component 'Act tests' {
+      description 'Try a review page by its keys'
+      metadata {
+        paths ['src/act-tests.js']
+      }
+    }
+    demo = container 'Demo' {
+      description 'Shows the look on example pages'
+      metadata {
+        paths ['demo/**']
+      }
+    }
+    look -[calls]-> registries 'takes fonts from'
+    review -[calls]-> drafts 'keeps words in'
+    review -[calls]-> look 'takes colors from'
+    act-tests -[calls]-> review 'tests'
+    demo -[calls]-> look 'shows'
+  }
+
+  // From what has no code.
+  you -[calls]-> boomdrive.site-theme.demo 'runs'
+}
+
+views {
+  view site-theme of boomdrive.site-theme {
+    title 'Inside the site theme'
+    include *, -> boomdrive.site-theme ->
+    autoLayout LeftRight 90 50
+  }
+}

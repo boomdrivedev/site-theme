@@ -8,5 +8,8 @@ devenv.local.nix
 demo/shots/
 target/
 
+# The shared part of the drawing, which the shell lays beside structure/.
+/.structure/
+
 # moon's cache, beside its configuration in .moon/.
 .moon/cache/
