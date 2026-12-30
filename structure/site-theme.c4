@@ -1,14 +1,15 @@
-// Inside the site theme. A box names the paths of its code. A site builds the look
-// into its pages, and a tool serves the review's files, which `crate/` gives it.
+// Inside the site theme. A box names the paths of its code. The look, the review
+// keys and the act tests run inside another program, a site, a tool's page or a
+// test, so they are components. The demo is the one program.
 model {
   extend boomdrive.site-theme {
-    look = container 'Family look' {
+    look = component 'Family look' {
       description 'Bar, footer, diagram and styles'
       metadata {
         paths ['src/*.astro', 'src/starlight/**', 'src/family.ts', 'src/index.ts', 'src/diagram.ts', 'src/tokens.css', 'src/fonts.css', 'src/base.css', 'src/starlight.css']
       }
     }
-    review = container 'Review keys' {
+    review = component 'Review keys' {
       description 'Walks a review in the browser'
       metadata {
         paths ['src/review.js', 'src/acts.json', 'src/acts.css', 'crate/**']
@@ -20,7 +21,7 @@ model {
         paths ['src/review.js']
       }
     }
-    act-tests = container 'Act tests' {
+    act-tests = component 'Act tests' {
       description 'Try a review page by its keys'
       metadata {
         paths ['src/act-tests.js']
@@ -38,6 +39,9 @@ model {
     act-tests -[calls]-> review 'tests'
     demo -[calls]-> look 'shows'
   }
+
+  // From what has no code.
+  you -[calls]-> boomdrive.site-theme.demo 'runs'
 }
 
 views {
