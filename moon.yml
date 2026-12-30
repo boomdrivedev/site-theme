@@ -58,6 +58,13 @@ tasks:
     command: 'check-openspec'
     inputs: ['openspec/**/*', 'devenv.nix', 'devenv.yaml', 'devenv.lock']
     tags: [check-openspec]
+  # The drawing of the structure. The shell gives check-structure, and
+  # devenv.lock names the version of the shared part.
+  lint-structure:
+    script: 'check-structure'
+    inputs: ['/structure/**/*', '/devenv.nix', '/devenv.lock']
+    tags: [check-static]
+    options: {runFromWorkspaceRoot: true}
 
   build:
     command: 'bun ./node_modules/astro/bin/astro.mjs build --root demo'
@@ -81,6 +88,7 @@ tasks:
       - '**/*'
       - '!**/node_modules/**'
       - '!**/.devenv/**'
+      - '!**/.structure/**'
       - '!**/.devenv.flake.nix'
       - '!**/devenv.local.nix'
       - '!**/.moon/cache/**'

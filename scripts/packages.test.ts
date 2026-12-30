@@ -117,7 +117,13 @@ describe('packages', () => {
     const crate = tasks('crate/moon.yml');
     expect(tagged(crate, 'check-static')).toEqual(['format', 'lint', 'typecheck']);
     expect(crate.test.script).toBe('cargo test --locked --offline && cargo package --locked --offline --allow-dirty');
-    expect(tagged(tasks('moon.yml'), 'check-static')).toEqual(['format', 'licenses', 'lint', 'typecheck']);
+    expect(tagged(tasks('moon.yml'), 'check-static')).toEqual([
+      'format',
+      'licenses',
+      'lint',
+      'lint-structure',
+      'typecheck',
+    ]);
     // A gate whose policy, at its branch's revision, still names
     // `bun run check` runs the same static tasks (docs/adr/0005).
     expect(manifest.scripts.check).toBe("moon run ':#check-static'");
